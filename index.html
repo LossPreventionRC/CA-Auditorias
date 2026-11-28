@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control Tower | Incidencias Detectadas LP - MXRC03</title>
+  <title>Cost Avoidance CP | MXRC03</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -15,7 +15,7 @@
   <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
   <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
@@ -44,6 +44,15 @@
       box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1) !important;
       z-index: 50 !important;
     }
+
+    /* Estilos limpios al imprimir el reporte ejecutivo */
+    @media print {
+      body * { visibility: hidden; }
+      #reportModal, #reportModal * { visibility: visible; }
+      #reportModal { position: absolute; left: 0; top: 0; width: 100%; background: white !important; padding: 0 !important; }
+      #reportModalContent { box-shadow: none !important; max-width: 100% !important; max-height: none !important; }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
@@ -57,27 +66,33 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
-            Incidencias Detectadas LP <span class="text-[#ffe600] font-normal hidden md:inline">| Control Tower Operativo</span>
+            Cost Avoidance CP <span class="text-[#ffe600] font-normal hidden md:inline">| Control Tower Operativo</span>
           </h1>
           <p id="lastUpdateText" class="text-[11px] text-slate-400">Conectando con BD General...</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-2.5">
         <!-- Selector de Moneda -->
         <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex text-xs font-semibold">
           <button id="btnUsd" onclick="setCurrency('USD')" class="px-2.5 py-1 rounded-md bg-[#ffe600] text-slate-900 transition">USD</button>
           <button id="btnMxn" onclick="setCurrency('MXN')" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition">MXN</button>
         </div>
 
+        <!-- Botón Generar Reporte Ejecutivo -->
+        <button onclick="generateExecutiveReport()" class="text-xs bg-blue-600 hover:bg-blue-500 text-white font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow transition">
+          <i data-lucide="file-bar-chart-2" class="w-3.5 h-3.5"></i>
+          <span>Generar Reporte</span>
+        </button>
+
         <button onclick="resetFilters()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 flex items-center gap-1.5 transition">
           <i data-lucide="filter-x" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Limpiar Filtros</span>
+          <span class="hidden sm:inline">Limpiar</span>
         </button>
 
         <button id="btnRefresh" onclick="fetchData(true)" class="text-xs bg-[#ffe600] hover:bg-yellow-400 text-slate-900 font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow transition">
           <i data-lucide="refresh-cw" id="refreshIcon" class="w-3.5 h-3.5"></i>
-          <span>Actualizar</span>
+          <span class="hidden sm:inline">Actualizar</span>
         </button>
       </div>
     </div>
@@ -95,64 +110,77 @@
           <span id="activeFilterBadge" class="hidden bg-blue-100 text-blue-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">0 filtros activos</span>
         </div>
         <button onclick="toggleExtraFilters()" id="toggleFiltersBtn" class="text-xs text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1">
-          <span>Mostrar más filtros (TL, Sup, Status...)</span>
+          <span>Mostrar más filtros (TL, Sup, Status, Rango...)</span>
           <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
         </button>
       </div>
 
-      <!-- Fila 1 de Multifiltros -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <!-- Fila 1 de Multifiltros (Incluye Fecha Específica) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-blue-700 mb-1 flex items-center gap-1">
+            <i data-lucide="calendar" class="w-3 h-3"></i> Fecha Específica
+          </label>
+          <input type="date" id="filterExactDate" onchange="currentPage=1; applyFilters()" class="w-full h-[36px] text-xs bg-blue-50/50 border border-blue-200 rounded-lg px-2.5 py-1.5 text-slate-800 font-medium focus:outline-none focus:border-blue-500">
+        </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Semana</label>
-          <select id="mf-Semana" multiple placeholder="Todas las semanas..."></select>
+          <select id="mf-Semana" multiple placeholder="Todas..."></select>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Proceso Vulnerado</label>
-          <select id="mf-Proceso Vulnerado" multiple placeholder="Todos los procesos..."></select>
+          <select id="mf-Proceso Vulnerado" multiple placeholder="Todos..."></select>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Incidencia</label>
-          <select id="mf-Incidencia" multiple placeholder="Todas las incidencias..."></select>
+          <select id="mf-Incidencia" multiple placeholder="Todas..."></select>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Turno responsable</label>
-          <select id="mf-Turno responsable" multiple placeholder="Todos los turnos..."></select>
+          <select id="mf-Turno responsable" multiple placeholder="Todos..."></select>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Destino</label>
-          <select id="mf-Destino" multiple placeholder="Todos los destinos..."></select>
+          <select id="mf-Destino" multiple placeholder="Todos..."></select>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Clasificación</label>
-          <select id="mf-Clasificación" multiple placeholder="Preventivo / Reactivo..."></select>
+          <select id="mf-Clasificación" multiple placeholder="Todas..."></select>
         </div>
       </div>
 
-      <!-- Fila 2 de Multifiltros -->
-      <div id="extraFiltersRow" class="hidden grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mt-3 pt-3 border-t border-slate-100">
+      <!-- Fila 2 de Multifiltros (Adicionales + Rango de Fechas) -->
+      <div id="extraFiltersRow" class="hidden grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mt-3 pt-3 border-t border-slate-100">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Rango (Desde / Hasta)</label>
+          <div class="flex gap-1">
+            <input type="date" id="filterDateFrom" onchange="currentPage=1; applyFilters()" title="Desde" class="w-1/2 h-[36px] text-[11px] bg-slate-50 border border-slate-300 rounded-lg px-1.5 focus:outline-none focus:border-blue-500">
+            <input type="date" id="filterDateTo" onchange="currentPage=1; applyFilters()" title="Hasta" class="w-1/2 h-[36px] text-[11px] bg-slate-50 border border-slate-300 rounded-lg px-1.5 focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Status de incidencia</label>
-          <select id="mf-Status de incidencia" multiple placeholder="Todos los status..."></select>
+          <select id="mf-Status de incidencia" multiple placeholder="Todos..."></select>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Impacto</label>
-          <select id="mf-Impacto" multiple placeholder="Todos los impactos..."></select>
+          <select id="mf-Impacto" multiple placeholder="Todos..."></select>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Sup</label>
-          <select id="mf-Sup" multiple placeholder="Todos los Sups..."></select>
+          <select id="mf-Sup" multiple placeholder="Todos..."></select>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">TL</label>
-          <select id="mf-TL" multiple placeholder="Todos los TLs..."></select>
+          <select id="mf-TL" multiple placeholder="Todos..."></select>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Responsable</label>
-          <select id="mf-Responsable" multiple placeholder="Todos los Reps..."></select>
+          <select id="mf-Responsable" multiple placeholder="Todos..."></select>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Lugar hallazgo</label>
-          <select id="mf-Lugar hallazgo" multiple placeholder="Todas las líneas..."></select>
+          <select id="mf-Lugar hallazgo" multiple placeholder="Todos..."></select>
         </div>
       </div>
     </section>
@@ -209,7 +237,7 @@
       <div class="card p-5 lg:col-span-2">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Tendencia Semanal por Proceso Vulnerado</h3>
+            <h3 class="text-sm font-bold text-slate-800">Tendencia Semanal por Proceso</h3>
             <p class="text-xs text-slate-400">Clic en una barra para filtrar Semana + Proceso</p>
           </div>
           <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
@@ -238,7 +266,7 @@
       <div class="card p-5 lg:col-span-2">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Top 10 Destinos por Impacto Económico</h3>
+            <h3 class="text-sm font-bold text-slate-800">Destinos con mayor impacto</h3>
             <p class="text-xs text-slate-400">Clic en un destino para filtrar</p>
           </div>
           <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
@@ -251,7 +279,7 @@
       <div class="card p-5">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Incidencias por Turno Responsable</h3>
+            <h3 class="text-sm font-bold text-slate-800">Incidencias por Turno</h3>
             <p class="text-xs text-slate-400">Clic en un turno para filtrar</p>
           </div>
           <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
@@ -267,7 +295,7 @@
       <div class="card p-5">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Top 10 TL Ofensores (Impacto Económico)</h3>
+            <h3 class="text-sm font-bold text-slate-800">Top 10 TL Ofensores</h3>
             <p class="text-xs text-slate-400">Clic en un TL para filtrar sus casos</p>
           </div>
           <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
@@ -280,7 +308,7 @@
       <div class="card p-5">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Top 10 Responsables / Reps Ofensores</h3>
+            <h3 class="text-sm font-bold text-slate-800">Top 10 Responsables</h3>
             <p class="text-xs text-slate-400">Clic en un colaborador para filtrar sus casos</p>
           </div>
           <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
@@ -291,11 +319,11 @@
       </div>
     </section>
 
-    <!-- TABLA DE DETALLE OPERATIVO (100% DE DATOS) -->
+    <!-- TABLA DE DETALLE OPERATIVO -->
     <section class="card overflow-hidden">
       <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h3 class="text-sm font-bold text-slate-800">Base Completa de Casos (<span id="tableTotalCount">0</span> registros)</h3>
+          <h3 class="text-sm font-bold text-slate-800">Detalle de incidencias (<span id="tableTotalCount">0</span> registros)</h3>
           <p class="text-xs text-slate-400">Haz clic en cualquier fila para ver trazabilidad completa, accionables y correo</p>
         </div>
 
@@ -391,6 +419,42 @@
     </div>
   </div>
 
+  <!-- MODAL DE REPORTE CORPORATIVO EJECUTIVO -->
+  <div id="reportModal" class="fixed inset-0 bg-slate-900/75 hidden items-center justify-center z-50 p-3 sm:p-6 overflow-y-auto" onclick="if(event.target===this) closeReportModal()">
+    <div id="reportModalContent" class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      
+      <!-- Encabezado Corporativo del Reporte -->
+      <div class="bg-slate-900 text-white px-6 py-5 border-b-4 border-[#ffe600] flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="bg-[#ffe600] text-slate-900 font-extrabold px-3 py-1 rounded text-sm">MXRC03</div>
+          <div>
+            <h2 class="text-lg font-bold tracking-tight">Reporte Ejecutivo | Cost Avoidance CP</h2>
+            <p id="repSubtitle" class="text-xs text-slate-300">Sesión de Operación Loss Prevention</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button onclick="copyReportText()" id="btnCopyReport" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg border border-slate-700 flex items-center gap-1.5 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copiar Texto</span>
+          </button>
+          <button onclick="window.print()" class="text-xs bg-[#ffe600] hover:bg-yellow-400 text-slate-900 font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Imprimir / PDF</span>
+          </button>
+          <button onclick="closeReportModal()" class="text-slate-400 hover:text-white p-1.5">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cuerpo del Reporte -->
+      <div id="reportBody" class="p-6 overflow-y-auto space-y-6 text-slate-800">
+        <!-- Se llena dinámicamente con generateExecutiveReport() -->
+      </div>
+
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // URL DE TU WORKER DE CLOUDFLARE (CONECTADO A "BD General")
@@ -440,6 +504,7 @@
     let charts = {};
     let currentCurrency = "USD";
     let currentPage = 1;
+    let plainTextReport = "";
 
     lucide.createIcons();
 
@@ -457,6 +522,27 @@
         });
       }
     });
+
+    // Normalizar fechas de Google Sheets ("15/1/2026", "02/04/2026", "2026-04-02") a "YYYY-MM-DD"
+    function normalizeSheetDate(dateStr) {
+      if (!dateStr) return "";
+      const s = String(dateStr).trim();
+      // Formato DD/M/YYYY o DD/MM/YYYY
+      if (s.includes("/")) {
+        const parts = s.split("/");
+        if (parts.length === 3) {
+          const day = parts[0].padStart(2, "0");
+          const month = parts[1].padStart(2, "0");
+          const year = parts[2].length === 2 ? "20" + parts[2] : parts[2];
+          return `${year}-${month}-${day}`;
+        }
+      }
+      // Formato YYYY-MM-DD
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+        return s.slice(0, 10);
+      }
+      return "";
+    }
 
     function toggleChartFilter(colName, value) {
       if (!value || value === "Sin dato" || value === "NA" || value === "null") return;
@@ -487,7 +573,7 @@
       } else {
         row.classList.add("hidden");
         row.classList.remove("grid");
-        btn.innerHTML = `<span>Mostrar más filtros (TL, Sup, Status...)</span><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>`;
+        btn.innerHTML = `<span>Mostrar más filtros (TL, Sup, Status, Rango...)</span><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>`;
       }
       lucide.createIcons();
     }
@@ -542,7 +628,11 @@
         const json = await res.json();
         if (json.error) throw new Error(json.error);
 
-        rawData = json.data || [];
+        rawData = (json.data || []).map(row => ({
+          ...row,
+          _isoDate: normalizeSheetDate(row[COL.FECHA])
+        }));
+
         const date = json.updatedAt ? new Date(json.updatedAt) : new Date();
         statusText.innerText = `Conectado en vivo • Actualizado: ${date.toLocaleTimeString('es-MX')} • ${fmtNum(rawData.length)} registros`;
 
@@ -583,6 +673,9 @@
 
     function resetFilters() {
       Object.values(tomSelectInstances).forEach(ts => ts.clear(true));
+      document.getElementById("filterExactDate").value = "";
+      document.getElementById("filterDateFrom").value = "";
+      document.getElementById("filterDateTo").value = "";
       document.getElementById("searchTable").value = "";
       currentPage = 1;
       applyFilters();
@@ -591,6 +684,14 @@
     function applyFilters() {
       let activeCount = 0;
       const activeFilters = {};
+
+      const exactDate = document.getElementById("filterExactDate").value;
+      const dateFrom = document.getElementById("filterDateFrom").value;
+      const dateTo = document.getElementById("filterDateTo").value;
+
+      if (exactDate) activeCount++;
+      if (dateFrom) activeCount++;
+      if (dateTo) activeCount++;
 
       MULTIFILTER_COLUMNS.forEach(colName => {
         const ts = tomSelectInstances[colName];
@@ -612,6 +713,13 @@
       }
 
       filteredData = rawData.filter(row => {
+        // Filtro de fecha específica
+        if (exactDate && row._isoDate !== exactDate) return false;
+        // Filtro de rango de fechas
+        if (dateFrom && (!row._isoDate || row._isoDate < dateFrom)) return false;
+        if (dateTo && (!row._isoDate || row._isoDate > dateTo)) return false;
+
+        // Multifiltros categóricos
         for (const [colName, selectedValues] of Object.entries(activeFilters)) {
           const cellVal = String(row[colName] || "").trim();
           if (!selectedValues.includes(cellVal)) {
@@ -832,6 +940,214 @@
       renderTable();
     }
 
+    // =========================================================================
+    // GENERADOR DE REPORTE CORPORATIVO EJECUTIVO (RESPETA FILTROS ACTIVOS)
+    // =========================================================================
+    function generateExecutiveReport() {
+      const data = getSearchedAndSortedData();
+      if (data.length === 0) {
+        alert("No hay registros con los filtros actuales para generar el reporte.");
+        return;
+      }
+
+      // 1. Detectar qué filtros están aplicados para el encabezado del reporte
+      const appliedLabels = [];
+      const exactDate = document.getElementById("filterExactDate").value;
+      const dateFrom = document.getElementById("filterDateFrom").value;
+      const dateTo = document.getElementById("filterDateTo").value;
+
+      if (exactDate) appliedLabels.push(`Fecha: ${exactDate}`);
+      if (dateFrom || dateTo) appliedLabels.push(`Rango: ${dateFrom || "Inicio"} a ${dateTo || "Actual"}`);
+
+      MULTIFILTER_COLUMNS.forEach(col => {
+        const vals = tomSelectInstances[col]?.getValue() || [];
+        if (vals.length > 0) appliedLabels.push(`${col}: ${vals.join(", ")}`);
+      });
+
+      const filterSummaryText = appliedLabels.length > 0
+        ? appliedLabels.join("  |  ")
+        : "Vista Global Histórica (Sin filtros restrictivos)";
+
+      // 2. Calcular métricas consolidadas
+      const totalCount = data.length;
+      const totalMoney = data.reduce((sum, r) => sum + getRowAmount(r), 0);
+      const avgMoney = totalMoney / totalCount;
+
+      const reactivos = data.filter(r => String(r[COL.CLASIFICACION]).toUpperCase() === "REACTIVO");
+      const preventivos = data.filter(r => String(r[COL.CLASIFICACION]).toUpperCase() === "PREVENTIVO");
+      const pctReactivo = Math.round((reactivos.length / totalCount) * 100);
+      const moneyReactivo = reactivos.reduce((sum, r) => sum + getRowAmount(r), 0);
+      const moneyPreventivo = preventivos.reduce((sum, r) => sum + getRowAmount(r), 0);
+
+      // 3. Agrupaciones clave (Proceso, Incidencia, Turno, Destino, TL)
+      const topProcesos = groupBySum(data, COL.PROCESO).slice(0, 3);
+      const topIncidencias = groupBySum(data, COL.INCIDENCIA).slice(0, 3);
+      const topTurnos = groupBySum(data, COL.TURNO).slice(0, 3);
+      const topDestinos = groupBySum(data, COL.DESTINO).filter(x => x[0] !== "NA").slice(0, 3);
+      const topTLs = groupBySum(data, COL.TL).filter(x => x[0] !== "NA" && x[0] !== "null").slice(0, 3);
+
+      // 4. Top 5 Casos Más Relevantes (por impacto económico)
+      const topCases = data.slice(0, 5);
+      const top5Sum = topCases.reduce((sum, r) => sum + getRowAmount(r), 0);
+      const top5Pct = totalMoney > 0 ? Math.round((top5Sum / totalMoney) * 100) : 0;
+
+      // Construir texto plano para copiar a correo/Slack
+      plainTextReport = [
+        `REPORTE EJECUTIVO - COST AVOIDANCE CP (MXRC03)`,
+        `Alcance: ${filterSummaryText}`,
+        `Fecha de emisión: ${new Date().toLocaleDateString('es-MX')} ${new Date().toLocaleTimeString('es-MX')}`,
+        `--------------------------------------------------`,
+        `1. RESUMEN DE IMPACTO`,
+        `• Total de Hallazgos: ${fmtNum(totalCount)} incidencias`,
+        `• Impacto Económico Total: ${fmtMoney(totalMoney)} (Promedio: ${fmtMoney(avgMoney)}/caso)`,
+        `• Distribución: ${pctReactivo}% Reactivo (${fmtNum(reactivos.length)} casos / ${fmtMoney(moneyReactivo)}) vs ${100 - pctReactivo}% Preventivo (${fmtNum(preventivos.length)} casos / ${fmtMoney(moneyPreventivo)})`,
+        ``,
+        `2. PRINCIPALES FOCOS DE ATENCIÓN`,
+        `• Proceso Crítico: ${topProcesos[0]?.[0] || "N/A"} (${fmtMoney(topProcesos[0]?.[1] || 0)})`,
+        `• Incidencia Principal: ${topIncidencias[0]?.[0] || "N/A"} (${fmtMoney(topIncidencias[0]?.[1] || 0)})`,
+        `• Turno con Mayor Impacto: ${topTurnos[0]?.[0] || "N/A"} (${fmtMoney(topTurnos[0]?.[1] || 0)})`,
+        `• Destino Crítico: ${topDestinos[0]?.[0] || "N/A"} (${fmtMoney(topDestinos[0]?.[1] || 0)})`,
+        ``,
+        `3. TOP 5 CASOS MÁS RELEVANTES (Concentran el ${top5Pct}% del monto filtrado)`,
+        ...topCases.map((c, i) => `${i + 1}. [${c[COL.SEMANA]} | ${c[COL.FECHA]}] ${c[COL.INCIDENCIA]} - ${c[COL.MU_HU] || "Sin MU"} (${fmtMoney(getRowAmount(c))}) | Proceso: ${c[COL.PROCESO]} | Destino: ${c[COL.DESTINO]} | TL: ${c[COL.TL] || "NA"}\n   Hallazgo: ${c[COL.DESCRIPCION] || "Sin descripción"}`)
+      ].join("\n");
+
+      // Renderizar HTML Corporativo en el Modal
+      document.getElementById("repSubtitle").innerText = `Emitido el ${new Date().toLocaleDateString('es-MX')} • Moneda: ${currentCurrency}`;
+
+      document.getElementById("reportBody").innerHTML = `
+        <!-- Banner de Alcance / Filtros -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-start gap-2.5">
+          <i data-lucide="filter" class="w-4 h-4 text-blue-600 mt-0.5 shrink-0"></i>
+          <div class="text-xs">
+            <span class="font-bold text-slate-700 uppercase block">Alcance del Reporte (Filtros Aplicados):</span>
+            <span class="text-slate-600">${filterSummaryText}</span>
+          </div>
+        </div>
+
+        <!-- Bloque 1: Resumen Ejecutivo Narrativo -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 border-b pb-1.5">1. Resumen Ejecutivo de Operación</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            Para el corte seleccionado se registraron <strong class="text-slate-900">${fmtNum(totalCount)} incidencias</strong> que representan un impacto económico total de <strong class="text-rose-600">${fmtMoney(totalMoney)}</strong> (ticket promedio de <strong>${fmtMoney(avgMoney)}</strong> por evento). 
+            Del total de hallazgos, el <strong>${pctReactivo}% corresponde a eventos Reactivos</strong> (${fmtNum(reactivos.length)} casos por ${fmtMoney(moneyReactivo)}) y el <strong>${100 - pctReactivo}% a detecciones Preventivas</strong> (${fmtNum(preventivos.length)} casos por ${fmtMoney(moneyPreventivo)}).
+          </p>
+        </div>
+
+        <!-- Bloque 2: Tarjetas de Concentración -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <span class="text-[10px] font-bold text-slate-400 uppercase block">Proceso #1</span>
+            <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topProcesos[0]?.[0] || "N/A"}</span>
+            <span class="text-xs font-semibold text-blue-600">${fmtMoney(topProcesos[0]?.[1] || 0)}</span>
+          </div>
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <span class="text-[10px] font-bold text-slate-400 uppercase block">Incidencia #1</span>
+            <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topIncidencias[0]?.[0] || "N/A"}</span>
+            <span class="text-xs font-semibold text-rose-600">${fmtMoney(topIncidencias[0]?.[1] || 0)}</span>
+          </div>
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <span class="text-[10px] font-bold text-slate-400 uppercase block">Turno Crítico</span>
+            <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topTurnos[0]?.[0] || "N/A"}</span>
+            <span class="text-xs font-semibold text-amber-600">${fmtMoney(topTurnos[0]?.[1] || 0)}</span>
+          </div>
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <span class="text-[10px] font-bold text-slate-400 uppercase block">Destino Crítico</span>
+            <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topDestinos[0]?.[0] || "N/A"}</span>
+            <span class="text-xs font-semibold text-emerald-600">${fmtMoney(topDestinos[0]?.[1] || 0)}</span>
+          </div>
+        </div>
+
+        <!-- Bloque 3: Desglose Comparativo -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div class="border border-slate-200 rounded-xl p-4">
+            <h4 class="font-bold text-slate-800 uppercase mb-2.5">Top 3 Procesos Vulnerados</h4>
+            <div class="space-y-2">
+              ${topProcesos.map(([name, val]) => `
+                <div class="flex justify-between items-center border-b border-slate-100 pb-1">
+                  <span class="font-medium text-slate-700">${name}</span>
+                  <span class="font-bold text-slate-900">${fmtMoney(val)} <span class="text-slate-400 font-normal">(${totalMoney > 0 ? Math.round((val/totalMoney)*100) : 0}%)</span></span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl p-4">
+            <h4 class="font-bold text-slate-800 uppercase mb-2.5">Top 3 TL Ofensores</h4>
+            <div class="space-y-2">
+              ${topTLs.length > 0 ? topTLs.map(([name, val]) => `
+                <div class="flex justify-between items-center border-b border-slate-100 pb-1">
+                  <span class="font-medium text-slate-700 truncate max-w-[200px]">${name}</span>
+                  <span class="font-bold text-slate-900">${fmtMoney(val)}</span>
+                </div>
+              `).join("") : `<span class="text-slate-400">Sin TL asignado en este corte</span>`}
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloque 4: Casos Más Relevantes para Presentación -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b pb-1.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">2. Casos Más Relevantes (Top ${topCases.length} por Impacto)</h3>
+            <span class="text-[11px] font-semibold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">Concentran el ${top5Pct}% del impacto total (${fmtMoney(top5Sum)})</span>
+          </div>
+
+          <div class="space-y-3">
+            ${topCases.map((c, idx) => `
+              <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-slate-900 text-[#ffe600] font-bold text-xs flex items-center justify-center">${idx + 1}</span>
+                    <span class="font-bold text-sm text-slate-900">${c[COL.INCIDENCIA] || "Incidencia"}</span>
+                    <span class="font-mono text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">${c[COL.MU_HU] || "Sin MU/HU"}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${String(c[COL.CLASIFICACION]).toUpperCase() === 'REACTIVO' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${c[COL.CLASIFICACION] || "-"}</span>
+                  </div>
+                  <span class="text-base font-extrabold text-rose-600">${fmtMoney(getRowAmount(c))}</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-500 mb-2 bg-slate-50 p-2 rounded-lg">
+                  <div><strong>Fecha:</strong> ${c[COL.FECHA] || "-"} (${c[COL.SEMANA] || "-"})</div>
+                  <div><strong>Proceso:</strong> ${c[COL.PROCESO] || "-"}</div>
+                  <div><strong>Destino:</strong> ${c[COL.DESTINO] || "-"}</div>
+                  <div><strong>Turno:</strong> ${c[COL.TURNO] || "-"}</div>
+                  <div class="col-span-2"><strong>Responsable:</strong> ${c[COL.RESPONSABLE] || "NA"}</div>
+                  <div class="col-span-2"><strong>TL:</strong> ${c[COL.TL] || "NA"}</div>
+                </div>
+
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  <strong class="text-slate-900">Hallazgo:</strong> ${c[COL.DESCRIPCION] || "Sin descripción detallada."}
+                </p>
+                ${c[COL.ACCIONABLES] && c[COL.ACCIONABLES] !== "NA" ? `
+                  <p class="text-xs text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded mt-2">
+                    <strong>Accionable:</strong> ${c[COL.ACCIONABLES]}
+                  </p>
+                ` : ""}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("reportModal").classList.remove("hidden");
+      document.getElementById("reportModal").classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeReportModal() {
+      document.getElementById("reportModal").classList.add("hidden");
+      document.getElementById("reportModal").classList.remove("flex");
+    }
+
+    function copyReportText() {
+      navigator.clipboard.writeText(plainTextReport).then(() => {
+        const btn = document.getElementById("btnCopyReport");
+        const orig = btn.innerHTML;
+        btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i><span>¡Copiado!</span>`;
+        lucide.createIcons();
+        setTimeout(() => { btn.innerHTML = orig; lucide.createIcons(); }, 2000);
+      });
+    }
+
     function exportCSV() {
       const rows = getSearchedAndSortedData();
       if (rows.length === 0) return alert("No hay datos para exportar.");
@@ -846,7 +1162,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Incidencias_MXRC03_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `Cost_Avoidance_MXRC03_${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
     }
 
