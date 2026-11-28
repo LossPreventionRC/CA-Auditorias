@@ -11,9 +11,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Tom Select (Multifiltros con buscador) -->
-  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -22,28 +19,10 @@
     .meli-header { background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%); border-bottom: 3px solid #ffe600; }
     .card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
     
-    .ts-control {
-      border-radius: 8px !important;
-      border-color: #cbd5e1 !important;
-      background-color: #f8fafc !important;
-      padding: 4px 8px !important;
-      min-height: 36px !important;
-      font-size: 12px !important;
-    }
-    .ts-control .item {
-      background-color: #1e293b !important;
-      color: #ffffff !important;
-      border-radius: 4px !important;
-      padding: 1px 6px !important;
-      font-size: 11px !important;
-      font-weight: 500;
-    }
-    .ts-dropdown {
-      font-size: 12px !important;
-      border-radius: 8px !important;
-      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1) !important;
-      z-index: 50 !important;
-    }
+    /* Scrollbar limpio */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 
     /* Estilos limpios al imprimir el reporte ejecutivo */
     @media print {
@@ -66,7 +45,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
-            Cost Avoidance CP <span class="text-[#ffe600] font-normal hidden md:inline">| Control Tower Operativo</span>
+            Cost Avoidance CP <span class="text-[#ffe600] font-normal hidden md:inline">| MXRC03</span>
           </h1>
           <p id="lastUpdateText" class="text-[11px] text-slate-400">Conectando con BD General...</p>
         </div>
@@ -100,13 +79,13 @@
 
   <main class="max-w-[1680px] mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-    <!-- PANEL DE MULTIFILTROS -->
+    <!-- PANEL DE MULTIFILTROS ESTILO LOOKER STUDIO (CHECKBOX + "SOLAMENTE") -->
     <section class="card p-4">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2">
           <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-600"></i>
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Multifiltros Operativos</h2>
-          <span class="text-[11px] text-slate-400 hidden sm:inline">• Haz clic en cualquier gráfica para filtrar</span>
+          <span class="text-[11px] text-slate-400 hidden sm:inline">• Selección múltiple, botón "Solamente" o clic directo en gráficas</span>
           <span id="activeFilterBadge" class="hidden bg-blue-100 text-blue-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">0 filtros activos</span>
         </div>
         <button onclick="toggleExtraFilters()" id="toggleFiltersBtn" class="text-xs text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1">
@@ -115,7 +94,7 @@
         </button>
       </div>
 
-      <!-- Fila 1 de Multifiltros (Incluye Fecha Específica) -->
+      <!-- Fila 1 de Filtros -->
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
         <div>
           <label class="block text-[11px] font-semibold text-blue-700 mb-1 flex items-center gap-1">
@@ -123,33 +102,15 @@
           </label>
           <input type="date" id="filterExactDate" onchange="currentPage=1; applyFilters()" class="w-full h-[36px] text-xs bg-blue-50/50 border border-blue-200 rounded-lg px-2.5 py-1.5 text-slate-800 font-medium focus:outline-none focus:border-blue-500">
         </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Semana</label>
-          <select id="mf-Semana" multiple placeholder="Todas..."></select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Proceso Vulnerado</label>
-          <select id="mf-Proceso Vulnerado" multiple placeholder="Todos..."></select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Incidencia</label>
-          <select id="mf-Incidencia" multiple placeholder="Todas..."></select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Turno responsable</label>
-          <select id="mf-Turno responsable" multiple placeholder="Todos..."></select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Destino</label>
-          <select id="mf-Destino" multiple placeholder="Todos..."></select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Clasificación</label>
-          <select id="mf-Clasificación" multiple placeholder="Todas..."></select>
-        </div>
+        <div id="filter-box-Semana"></div>
+        <div id="filter-box-Proceso Vulnerado"></div>
+        <div id="filter-box-Incidencia"></div>
+        <div id="filter-box-Turno responsable"></div>
+        <div id="filter-box-Destino"></div>
+        <div id="filter-box-Clasificación"></div>
       </div>
 
-      <!-- Fila 2 de Multifiltros (Adicionales + Rango de Fechas) -->
+      <!-- Fila 2 de Filtros -->
       <div id="extraFiltersRow" class="hidden grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mt-3 pt-3 border-t border-slate-100">
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Rango (Desde / Hasta)</label>
@@ -158,30 +119,12 @@
             <input type="date" id="filterDateTo" onchange="currentPage=1; applyFilters()" title="Hasta" class="w-1/2 h-[36px] text-[11px] bg-slate-50 border border-slate-300 rounded-lg px-1.5 focus:outline-none focus:border-blue-500">
           </div>
         </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Status de incidencia</label>
-          <select id="mf-Status de incidencia" multiple placeholder="Todos..."></select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Impacto</label>
-          <select id="mf-Impacto" multiple placeholder="Todos..."></select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Sup</label>
-          <select id="mf-Sup" multiple placeholder="Todos..."></select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 mb-1">TL</label>
-          <select id="mf-TL" multiple placeholder="Todos..."></select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Responsable</label>
-          <select id="mf-Responsable" multiple placeholder="Todos..."></select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Lugar hallazgo</label>
-          <select id="mf-Lugar hallazgo" multiple placeholder="Todos..."></select>
-        </div>
+        <div id="filter-box-Status de incidencia"></div>
+        <div id="filter-box-Impacto"></div>
+        <div id="filter-box-Sup"></div>
+        <div id="filter-box-TL"></div>
+        <div id="filter-box-Responsable"></div>
+        <div id="filter-box-Lugar hallazgo"></div>
       </div>
     </section>
 
@@ -238,7 +181,7 @@
         <div class="flex items-center justify-between mb-4">
           <div>
             <h3 class="text-sm font-bold text-slate-800">Tendencia Semanal por Proceso</h3>
-            <p class="text-xs text-slate-400">Clic en una barra para filtrar Semana + Proceso</p>
+            <p class="text-xs text-slate-400">Clic en una barra para filtrar Semana + Proceso (solo registros con dato)</p>
           </div>
           <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
         </div>
@@ -267,7 +210,7 @@
         <div class="flex items-center justify-between mb-4">
           <div>
             <h3 class="text-sm font-bold text-slate-800">Destinos con mayor impacto</h3>
-            <p class="text-xs text-slate-400">Clic en un destino para filtrar</p>
+            <p class="text-xs text-slate-400">Top 10 estaciones válidas (excluye sin dato)</p>
           </div>
           <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
         </div>
@@ -280,7 +223,7 @@
         <div class="flex items-center justify-between mb-4">
           <div>
             <h3 class="text-sm font-bold text-slate-800">Incidencias por Turno</h3>
-            <p class="text-xs text-slate-400">Clic en un turno para filtrar</p>
+            <p class="text-xs text-slate-400">Turnos operativos asignados</p>
           </div>
           <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
         </div>
@@ -448,9 +391,7 @@
       </div>
 
       <!-- Cuerpo del Reporte -->
-      <div id="reportBody" class="p-6 overflow-y-auto space-y-6 text-slate-800">
-        <!-- Se llena dinámicamente con generateExecutiveReport() -->
-      </div>
+      <div id="reportBody" class="p-6 overflow-y-auto space-y-6 text-slate-800"></div>
 
     </div>
   </div>
@@ -498,9 +439,23 @@
       COL.STATUS, COL.IMPACTO, COL.SUP, COL.TL, COL.RESPONSABLE, COL.LUGAR
     ];
 
+    // =========================================================================
+    // VALIDACIÓN DE DATOS LIMPIOS (EVITA MOSTRAR VACÍOS O "NA" EN GRÁFICAS)
+    // =========================================================================
+    const INVALID_VALUES = new Set([
+      "", "na", "n/a", "null", "undefined", "pendiente", "sin dato", "sin datos",
+      "-", "--", "#n/a", "#value!", "#ref!", "0", "false", "none"
+    ]);
+
+    function isValidValue(val) {
+      if (val === null || val === undefined) return false;
+      const clean = String(val).trim().toLowerCase();
+      return !INVALID_VALUES.has(clean);
+    }
+
     let rawData = [];
     let filteredData = [];
-    let tomSelectInstances = {};
+    let filterState = {}; // { [colName]: { options: [], selected: Set() } }
     let charts = {};
     let currentCurrency = "USD";
     let currentPage = 1;
@@ -508,26 +463,205 @@
 
     lucide.createIcons();
 
-    // Inicializar Multifiltros
-    MULTIFILTER_COLUMNS.forEach(colName => {
-      const el = document.getElementById(`mf-${colName}`);
-      if (el) {
-        tomSelectInstances[colName] = new TomSelect(el, {
-          plugins: ['remove_button', 'clear_button'],
-          maxOptions: 5000,
-          onChange: () => {
-            currentPage = 1;
-            applyFilters();
-          }
-        });
+    // =========================================================================
+    // COMPONENTE DE MULTIFILTRO LOOKER STUDIO (CHECKBOXES + BOTÓN "SOLAMENTE")
+    // =========================================================================
+    function initLookerFilters() {
+      MULTIFILTER_COLUMNS.forEach(colName => {
+        filterState[colName] = { options: [], selected: new Set() };
+        const container = document.getElementById(`filter-box-${colName}`);
+        if (!container) return;
+
+        const safeId = colName.replace(/\s+/g, "_");
+        container.innerHTML = `
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1 truncate" title="${colName}">${colName}</label>
+          <div class="relative looker-dropdown-wrapper" data-col="${colName}">
+            <button type="button" onclick="toggleFilterDropdown('${colName}')"
+              class="w-full h-[36px] text-xs bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg px-2.5 flex items-center justify-between gap-1 text-left transition focus:outline-none focus:border-blue-500">
+              <span id="btn-label-${safeId}" class="truncate text-slate-600 font-medium">Todos</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+
+            <div id="panel-${safeId}" class="hidden absolute left-0 mt-1 w-64 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden">
+              <!-- Buscador interno -->
+              <div class="p-2 border-b border-slate-100 bg-slate-50">
+                <input type="text" id="search-${safeId}" onkeyup="filterDropdownOptions('${colName}')" placeholder="Buscar ${colName}..."
+                  class="w-full text-xs bg-white border border-slate-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:border-blue-500">
+              </div>
+              <!-- Acciones rápidas -->
+              <div class="px-3 py-1.5 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between text-[11px]">
+                <button type="button" onclick="selectAllFilter('${colName}')" class="text-blue-600 hover:underline font-semibold">Seleccionar todo</button>
+                <button type="button" onclick="clearSingleFilter('${colName}')" class="text-slate-500 hover:text-slate-800 font-medium">Limpiar</button>
+              </div>
+              <!-- Lista de Checkboxes + Botón Solamente -->
+              <div id="list-${safeId}" class="max-h-56 overflow-y-auto divide-y divide-slate-50 p-1"></div>
+            </div>
+          </div>
+        `;
+      });
+      lucide.createIcons();
+    }
+
+    // Cerrar menús al hacer clic fuera
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".looker-dropdown-wrapper")) {
+        document.querySelectorAll("[id^='panel-']").forEach(p => p.classList.add("hidden"));
       }
     });
 
-    // Normalizar fechas de Google Sheets ("15/1/2026", "02/04/2026", "2026-04-02") a "YYYY-MM-DD"
+    function toggleFilterDropdown(colName) {
+      const safeId = colName.replace(/\s+/g, "_");
+      const targetPanel = document.getElementById(`panel-${safeId}`);
+      const isHidden = targetPanel.classList.contains("hidden");
+
+      document.querySelectorAll("[id^='panel-']").forEach(p => p.classList.add("hidden"));
+
+      if (isHidden) {
+        targetPanel.classList.remove("hidden");
+        const searchInput = document.getElementById(`search-${safeId}`);
+        if (searchInput) {
+          searchInput.value = "";
+          filterDropdownOptions(colName);
+          searchInput.focus();
+        }
+      }
+    }
+
+    function renderFilterOptionsList(colName, searchQuery = "") {
+      const safeId = colName.replace(/\s+/g, "_");
+      const listEl = document.getElementById(`list-${safeId}`);
+      if (!listEl) return;
+
+      const state = filterState[colName];
+      const q = searchQuery.toLowerCase();
+      const visibleOptions = state.options.filter(opt => opt.toLowerCase().includes(q));
+
+      if (visibleOptions.length === 0) {
+        listEl.innerHTML = `<div class="p-3 text-center text-xs text-slate-400">Sin coincidencias</div>`;
+        return;
+      }
+
+      listEl.innerHTML = visibleOptions.map(opt => {
+        const isChecked = state.selected.has(opt);
+        const escapedOpt = opt.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+        return `
+          <div class="group flex items-center justify-between px-2 py-1.5 rounded-md hover:bg-blue-50/70 transition text-xs">
+            <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0 pr-1">
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleFilterCheckbox('${colName}', '${escapedOpt}')"
+                class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0">
+              <span class="truncate text-slate-700 ${isChecked ? 'font-semibold text-slate-900' : ''}" title="${escapedOpt}">${opt}</span>
+            </label>
+            <button type="button" onclick="selectOnlyFilter('${colName}', '${escapedOpt}')"
+              class="opacity-0 group-hover:opacity-100 focus:opacity-100 text-[10px] font-bold text-blue-600 hover:text-blue-800 bg-blue-100/80 hover:bg-blue-200 px-1.5 py-0.5 rounded transition shrink-0">
+              Solamente
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function filterDropdownOptions(colName) {
+      const safeId = colName.replace(/\s+/g, "_");
+      const q = document.getElementById(`search-${safeId}`)?.value || "";
+      renderFilterOptionsList(colName, q);
+    }
+
+    function toggleFilterCheckbox(colName, value) {
+      const state = filterState[colName];
+      if (!state) return;
+
+      if (state.selected.has(value)) {
+        state.selected.delete(value);
+      } else {
+        state.selected.add(value);
+      }
+      updateFilterButtonLabel(colName);
+      currentPage = 1;
+      applyFilters();
+    }
+
+    // Acción "Solamente" estilo Looker Studio
+    function selectOnlyFilter(colName, value) {
+      const state = filterState[colName];
+      if (!state) return;
+
+      state.selected.clear();
+      state.selected.add(value);
+      updateFilterButtonLabel(colName);
+      filterDropdownOptions(colName);
+      currentPage = 1;
+      applyFilters();
+    }
+
+    function selectAllFilter(colName) {
+      const state = filterState[colName];
+      if (!state) return;
+
+      state.options.forEach(opt => state.selected.add(opt));
+      updateFilterButtonLabel(colName);
+      filterDropdownOptions(colName);
+      currentPage = 1;
+      applyFilters();
+    }
+
+    function clearSingleFilter(colName) {
+      const state = filterState[colName];
+      if (!state) return;
+
+      state.selected.clear();
+      updateFilterButtonLabel(colName);
+      filterDropdownOptions(colName);
+      currentPage = 1;
+      applyFilters();
+    }
+
+    function updateFilterButtonLabel(colName) {
+      const safeId = colName.replace(/\s+/g, "_");
+      const labelEl = document.getElementById(`btn-label-${safeId}`);
+      if (!labelEl) return;
+
+      const selectedArr = [...filterState[colName].selected];
+      if (selectedArr.length === 0) {
+        labelEl.innerText = "Todos";
+        labelEl.className = "truncate text-slate-600 font-medium";
+      } else if (selectedArr.length === 1) {
+        labelEl.innerText = selectedArr[0];
+        labelEl.className = "truncate text-blue-700 font-bold";
+      } else {
+        labelEl.innerText = `${selectedArr.length} seleccionados`;
+        labelEl.className = "truncate text-blue-700 font-bold";
+      }
+    }
+
+    function toggleChartFilter(colName, value) {
+      if (!isValidValue(value)) return;
+      const state = filterState[colName];
+      if (!state) return;
+
+      if ([COL.TL, COL.RESPONSABLE, COL.STATUS, COL.IMPACTO, COL.SUP, COL.LUGAR].includes(colName)) {
+        const extraRow = document.getElementById("extraFiltersRow");
+        if (extraRow.classList.contains("hidden")) toggleExtraFilters();
+      }
+
+      if (state.selected.has(value)) {
+        state.selected.delete(value);
+      } else {
+        state.selected.add(value);
+      }
+      updateFilterButtonLabel(colName);
+      renderFilterOptionsList(colName);
+      currentPage = 1;
+      applyFilters();
+    }
+
+    initLookerFilters();
+
+    // =========================================================================
+    // NORMALIZACIÓN DE FECHAS Y CONTROLES GENERALES
+    // =========================================================================
     function normalizeSheetDate(dateStr) {
       if (!dateStr) return "";
       const s = String(dateStr).trim();
-      // Formato DD/M/YYYY o DD/MM/YYYY
       if (s.includes("/")) {
         const parts = s.split("/");
         if (parts.length === 3) {
@@ -537,29 +671,10 @@
           return `${year}-${month}-${day}`;
         }
       }
-      // Formato YYYY-MM-DD
       if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
         return s.slice(0, 10);
       }
       return "";
-    }
-
-    function toggleChartFilter(colName, value) {
-      if (!value || value === "Sin dato" || value === "NA" || value === "null") return;
-      const ts = tomSelectInstances[colName];
-      if (!ts) return;
-
-      if ([COL.TL, COL.RESPONSABLE, COL.STATUS, COL.IMPACTO, COL.SUP, COL.LUGAR].includes(colName)) {
-        const extraRow = document.getElementById("extraFiltersRow");
-        if (extraRow.classList.contains("hidden")) toggleExtraFilters();
-      }
-
-      const currentVals = ts.getValue();
-      if (currentVals.includes(value)) {
-        ts.removeItem(value);
-      } else {
-        ts.addItem(value);
-      }
     }
 
     function toggleExtraFilters() {
@@ -648,14 +763,13 @@
 
     function populateMultiFilters() {
       MULTIFILTER_COLUMNS.forEach(colName => {
-        const ts = tomSelectInstances[colName];
-        if (!ts) return;
+        const state = filterState[colName];
+        if (!state) return;
 
-        const currentSelection = ts.getValue();
         const uniqueValues = [...new Set(
           rawData
             .map(d => String(d[colName] || "").trim())
-            .filter(v => v && v !== "NA" && v !== "null" && v !== "Pendiente")
+            .filter(v => isValidValue(v))
         )].sort((a, b) => {
           if (colName === COL.SEMANA) {
             const nA = parseInt(a.replace(/\D/g, "")) || 0;
@@ -665,14 +779,22 @@
           return a.localeCompare(b);
         });
 
-        ts.clearOptions();
-        uniqueValues.forEach(val => ts.addOption({ value: val, text: val }));
-        ts.setValue(currentSelection, true);
+        state.options = uniqueValues;
+        // Limpiar selecciones que ya no existan
+        for (const sel of state.selected) {
+          if (!uniqueValues.includes(sel)) state.selected.delete(sel);
+        }
+        updateFilterButtonLabel(colName);
+        renderFilterOptionsList(colName);
       });
     }
 
     function resetFilters() {
-      Object.values(tomSelectInstances).forEach(ts => ts.clear(true));
+      MULTIFILTER_COLUMNS.forEach(colName => {
+        filterState[colName].selected.clear();
+        updateFilterButtonLabel(colName);
+        renderFilterOptionsList(colName);
+      });
       document.getElementById("filterExactDate").value = "";
       document.getElementById("filterDateFrom").value = "";
       document.getElementById("filterDateTo").value = "";
@@ -694,13 +816,10 @@
       if (dateTo) activeCount++;
 
       MULTIFILTER_COLUMNS.forEach(colName => {
-        const ts = tomSelectInstances[colName];
-        if (ts) {
-          const vals = ts.getValue();
-          if (vals && vals.length > 0) {
-            activeFilters[colName] = vals;
-            activeCount += vals.length;
-          }
+        const selSet = filterState[colName]?.selected;
+        if (selSet && selSet.size > 0) {
+          activeFilters[colName] = selSet;
+          activeCount += selSet.size;
         }
       });
 
@@ -713,16 +832,13 @@
       }
 
       filteredData = rawData.filter(row => {
-        // Filtro de fecha específica
         if (exactDate && row._isoDate !== exactDate) return false;
-        // Filtro de rango de fechas
         if (dateFrom && (!row._isoDate || row._isoDate < dateFrom)) return false;
         if (dateTo && (!row._isoDate || row._isoDate > dateTo)) return false;
 
-        // Multifiltros categóricos
-        for (const [colName, selectedValues] of Object.entries(activeFilters)) {
+        for (const [colName, selectedSet] of Object.entries(activeFilters)) {
           const cellVal = String(row[colName] || "").trim();
-          if (!selectedValues.includes(cellVal)) {
+          if (!selectedSet.has(cellVal)) {
             return false;
           }
         }
@@ -743,12 +859,8 @@
       const preventivos = filteredData.filter(d => String(d[COL.CLASIFICACION]).toUpperCase() === "PREVENTIVO").length;
       const pctReactivo = count > 0 ? Math.round((reactivos / count) * 100) : 0;
 
-      const procMap = {};
-      filteredData.forEach(d => {
-        const p = d[COL.PROCESO] || "Sin definir";
-        procMap[p] = (procMap[p] || 0) + getRowAmount(d);
-      });
-      const topProc = Object.entries(procMap).sort((a, b) => b[1] - a[1])[0] || ["N/A", 0];
+      // Solo considerar procesos válidos (sin NA / vacíos)
+      const topProc = groupBySum(filteredData, COL.PROCESO)[0] || ["Sin registros", 0];
 
       document.getElementById("kpiCount").innerText = fmtNum(count);
       document.getElementById("kpiCountSub").innerText = `De ${fmtNum(rawData.length)} registros totales`;
@@ -760,21 +872,25 @@
       document.getElementById("kpiTopProcesoSub").innerText = `${fmtMoney(topProc[1])} en impacto`;
     }
 
+    // =========================================================================
+    // GRÁFICAS LIMPIAS (EXCLUYE AUTOMÁTICAMENTE CASOS SIN DATO / NA)
+    // =========================================================================
     function updateCharts() {
       const palette = ["#2563eb", "#f97316", "#8b5cf6", "#10b981", "#06b6d4", "#eab308", "#ec4899", "#64748b"];
 
-      // 1. Tendencia Semanal Apilada por Proceso
-      const weeks = [...new Set(filteredData.map(d => d[COL.SEMANA]).filter(Boolean))].sort((a, b) => {
+      // 1. Tendencia Semanal Apilada por Proceso (Solo semanas y procesos válidos)
+      const validWeeklyRows = filteredData.filter(d => isValidValue(d[COL.SEMANA]) && isValidValue(d[COL.PROCESO]));
+      const weeks = [...new Set(validWeeklyRows.map(d => String(d[COL.SEMANA]).trim()))].sort((a, b) => {
         const numA = parseInt(a.replace(/\D/g, "")) || 0;
         const numB = parseInt(b.replace(/\D/g, "")) || 0;
         return numA - numB;
       });
-      const procesos = [...new Set(filteredData.map(d => d[COL.PROCESO]).filter(Boolean))];
+      const procesos = [...new Set(validWeeklyRows.map(d => String(d[COL.PROCESO]).trim()))];
 
       const weeklyDatasets = procesos.map((proc, idx) => ({
         label: proc,
-        data: weeks.map(w => filteredData
-          .filter(d => d[COL.SEMANA] === w && d[COL.PROCESO] === proc)
+        data: weeks.map(w => validWeeklyRows
+          .filter(d => String(d[COL.SEMANA]).trim() === w && String(d[COL.PROCESO]).trim() === proc)
           .reduce((sum, d) => sum + getRowAmount(d), 0)
         ),
         backgroundColor: palette[idx % palette.length],
@@ -786,9 +902,9 @@
       }, (label, datasetLabel) => {
         toggleChartFilter(COL.SEMANA, label);
         if (datasetLabel) toggleChartFilter(COL.PROCESO, datasetLabel);
-      });
+      }, true);
 
-      // 2. Tipo de Incidencia
+      // 2. Tipo de Incidencia (Solo incidencias válidas)
       const incGroup = groupByCount(filteredData, COL.INCIDENCIA).slice(0, 8);
       renderChart("chartIncidencia", "doughnut", incGroup.map(i => i[0]), [{
         data: incGroup.map(i => i[1]),
@@ -796,9 +912,9 @@
         borderWidth: 2
       }], { plugins: { legend: { position: 'right' } } }, (label) => {
         toggleChartFilter(COL.INCIDENCIA, label);
-      });
+      }, false);
 
-      // 3. Top Destinos
+      // 3. Top Destinos (Solo destinos válidos)
       const destGroup = groupBySum(filteredData, COL.DESTINO).slice(0, 10);
       renderChart("chartDestinos", "bar", destGroup.map(i => i[0]), [{
         label: `Impacto ${currentCurrency}`,
@@ -807,9 +923,9 @@
         borderRadius: 6
       }], {}, (label) => {
         toggleChartFilter(COL.DESTINO, label);
-      });
+      }, true);
 
-      // 4. Turno Responsable
+      // 4. Turno Responsable (Solo turnos válidos)
       const turnoGroup = groupByCount(filteredData, COL.TURNO);
       renderChart("chartTurnos", "bar", turnoGroup.map(i => i[0]), [{
         label: "Incidencias",
@@ -818,10 +934,10 @@
         borderRadius: 6
       }], { indexAxis: 'y' }, (label) => {
         toggleChartFilter(COL.TURNO, label);
-      });
+      }, false);
 
-      // 5. Top TL Ofensores
-      const tlGroup = groupBySum(filteredData, COL.TL).filter(i => i[0] !== "NA" && i[0] !== "null").slice(0, 10);
+      // 5. Top TL Ofensores (Solo TLs válidos)
+      const tlGroup = groupBySum(filteredData, COL.TL).slice(0, 10);
       renderChart("chartTL", "bar", tlGroup.map(i => i[0]), [{
         label: `Impacto ${currentCurrency}`,
         data: tlGroup.map(i => i[1]),
@@ -829,10 +945,10 @@
         borderRadius: 4
       }], { indexAxis: 'y' }, (label) => {
         toggleChartFilter(COL.TL, label);
-      });
+      }, true);
 
-      // 6. Top Reps Ofensores
-      const repGroup = groupBySum(filteredData, COL.RESPONSABLE).filter(i => i[0] !== "NA" && i[0] !== "null").slice(0, 10);
+      // 6. Top Reps Ofensores (Solo Responsables válidos)
+      const repGroup = groupBySum(filteredData, COL.RESPONSABLE).slice(0, 10);
       renderChart("chartReps", "bar", repGroup.map(i => i[0]), [{
         label: `Impacto ${currentCurrency}`,
         data: repGroup.map(i => i[1]),
@@ -840,10 +956,10 @@
         borderRadius: 4
       }], { indexAxis: 'y' }, (label) => {
         toggleChartFilter(COL.RESPONSABLE, label);
-      });
+      }, true);
     }
 
-    function renderChart(canvasId, type, labels, datasets, extraOptions = {}, onClickCallback = null) {
+    function renderChart(canvasId, type, labels, datasets, extraOptions = {}, onClickCallback = null, isMoney = false) {
       if (charts[canvasId]) charts[canvasId].destroy();
       const ctx = document.getElementById(canvasId).getContext("2d");
 
@@ -871,6 +987,17 @@
             legend: {
               display: type === 'doughnut' || datasets.length > 1,
               labels: { boxWidth: 12, font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  const val = context.parsed.y !== undefined && type !== 'doughnut'
+                    ? (extraOptions.indexAxis === 'y' ? context.parsed.x : context.parsed.y)
+                    : context.parsed;
+                  const prefix = context.dataset.label ? `${context.dataset.label}: ` : `${context.label}: `;
+                  return isMoney ? `${prefix}${fmtMoney(val)}` : `${prefix}${fmtNum(val)} casos`;
+                }
+              }
             }
           },
           ...extraOptions
@@ -920,8 +1047,8 @@
           <td class="py-2.5 px-4 text-[11px] font-medium text-slate-600">${row[COL.STATUS] || "-"}</td>
           <td class="py-2.5 px-4 text-slate-600">${row[COL.TURNO] || "-"}</td>
           <td class="py-2.5 px-4">
-            <div class="font-medium text-slate-800 truncate max-w-[180px]">${row[COL.RESPONSABLE] || "NA"}</div>
-            <div class="text-[10px] text-slate-400 truncate max-w-[180px]">TL: ${row[COL.TL] || "NA"}</div>
+            <div class="font-medium text-slate-800 truncate max-w-[180px]">${isValidValue(row[COL.RESPONSABLE]) ? row[COL.RESPONSABLE] : "-"}</div>
+            <div class="text-[10px] text-slate-400 truncate max-w-[180px]">TL: ${isValidValue(row[COL.TL]) ? row[COL.TL] : "-"}</div>
           </td>
           <td class="py-2.5 px-4 text-right font-bold text-slate-900">${fmtMoney(getRowAmount(row))}</td>
         </tr>
@@ -941,7 +1068,7 @@
     }
 
     // =========================================================================
-    // GENERADOR DE REPORTE CORPORATIVO EJECUTIVO (RESPETA FILTROS ACTIVOS)
+    // GENERADOR DE REPORTE CORPORATIVO EJECUTIVO (SIN DATOS VACÍOS)
     // =========================================================================
     function generateExecutiveReport() {
       const data = getSearchedAndSortedData();
@@ -950,7 +1077,6 @@
         return;
       }
 
-      // 1. Detectar qué filtros están aplicados para el encabezado del reporte
       const appliedLabels = [];
       const exactDate = document.getElementById("filterExactDate").value;
       const dateFrom = document.getElementById("filterDateFrom").value;
@@ -960,7 +1086,7 @@
       if (dateFrom || dateTo) appliedLabels.push(`Rango: ${dateFrom || "Inicio"} a ${dateTo || "Actual"}`);
 
       MULTIFILTER_COLUMNS.forEach(col => {
-        const vals = tomSelectInstances[col]?.getValue() || [];
+        const vals = [...(filterState[col]?.selected || [])];
         if (vals.length > 0) appliedLabels.push(`${col}: ${vals.join(", ")}`);
       });
 
@@ -968,7 +1094,6 @@
         ? appliedLabels.join("  |  ")
         : "Vista Global Histórica (Sin filtros restrictivos)";
 
-      // 2. Calcular métricas consolidadas
       const totalCount = data.length;
       const totalMoney = data.reduce((sum, r) => sum + getRowAmount(r), 0);
       const avgMoney = totalMoney / totalCount;
@@ -979,19 +1104,17 @@
       const moneyReactivo = reactivos.reduce((sum, r) => sum + getRowAmount(r), 0);
       const moneyPreventivo = preventivos.reduce((sum, r) => sum + getRowAmount(r), 0);
 
-      // 3. Agrupaciones clave (Proceso, Incidencia, Turno, Destino, TL)
+      // Todas las agrupaciones usan groupBySum que ya filtra isValidValue()
       const topProcesos = groupBySum(data, COL.PROCESO).slice(0, 3);
       const topIncidencias = groupBySum(data, COL.INCIDENCIA).slice(0, 3);
       const topTurnos = groupBySum(data, COL.TURNO).slice(0, 3);
-      const topDestinos = groupBySum(data, COL.DESTINO).filter(x => x[0] !== "NA").slice(0, 3);
-      const topTLs = groupBySum(data, COL.TL).filter(x => x[0] !== "NA" && x[0] !== "null").slice(0, 3);
+      const topDestinos = groupBySum(data, COL.DESTINO).slice(0, 3);
+      const topTLs = groupBySum(data, COL.TL).slice(0, 3);
 
-      // 4. Top 5 Casos Más Relevantes (por impacto económico)
       const topCases = data.slice(0, 5);
       const top5Sum = topCases.reduce((sum, r) => sum + getRowAmount(r), 0);
       const top5Pct = totalMoney > 0 ? Math.round((top5Sum / totalMoney) * 100) : 0;
 
-      // Construir texto plano para copiar a correo/Slack
       plainTextReport = [
         `REPORTE EJECUTIVO - COST AVOIDANCE CP (MXRC03)`,
         `Alcance: ${filterSummaryText}`,
@@ -1009,14 +1132,12 @@
         `• Destino Crítico: ${topDestinos[0]?.[0] || "N/A"} (${fmtMoney(topDestinos[0]?.[1] || 0)})`,
         ``,
         `3. TOP 5 CASOS MÁS RELEVANTES (Concentran el ${top5Pct}% del monto filtrado)`,
-        ...topCases.map((c, i) => `${i + 1}. [${c[COL.SEMANA]} | ${c[COL.FECHA]}] ${c[COL.INCIDENCIA]} - ${c[COL.MU_HU] || "Sin MU"} (${fmtMoney(getRowAmount(c))}) | Proceso: ${c[COL.PROCESO]} | Destino: ${c[COL.DESTINO]} | TL: ${c[COL.TL] || "NA"}\n   Hallazgo: ${c[COL.DESCRIPCION] || "Sin descripción"}`)
+        ...topCases.map((c, i) => `${i + 1}. [${c[COL.SEMANA]} | ${c[COL.FECHA]}] ${c[COL.INCIDENCIA]} - ${isValidValue(c[COL.MU_HU]) ? c[COL.MU_HU] : "Sin MU"} (${fmtMoney(getRowAmount(c))}) | Proceso: ${c[COL.PROCESO]} | Destino: ${isValidValue(c[COL.DESTINO]) ? c[COL.DESTINO] : "-"} | TL: ${isValidValue(c[COL.TL]) ? c[COL.TL] : "-"}\n   Hallazgo: ${isValidValue(c[COL.DESCRIPCION]) ? c[COL.DESCRIPCION] : "Sin descripción"}`)
       ].join("\n");
 
-      // Renderizar HTML Corporativo en el Modal
       document.getElementById("repSubtitle").innerText = `Emitido el ${new Date().toLocaleDateString('es-MX')} • Moneda: ${currentCurrency}`;
 
       document.getElementById("reportBody").innerHTML = `
-        <!-- Banner de Alcance / Filtros -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-start gap-2.5">
           <i data-lucide="filter" class="w-4 h-4 text-blue-600 mt-0.5 shrink-0"></i>
           <div class="text-xs">
@@ -1025,7 +1146,6 @@
           </div>
         </div>
 
-        <!-- Bloque 1: Resumen Ejecutivo Narrativo -->
         <div class="space-y-2">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 border-b pb-1.5">1. Resumen Ejecutivo de Operación</h3>
           <p class="text-sm text-slate-700 leading-relaxed">
@@ -1034,41 +1154,39 @@
           </p>
         </div>
 
-        <!-- Bloque 2: Tarjetas de Concentración -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Proceso #1</span>
-            <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topProcesos[0]?.[0] || "N/A"}</span>
+            <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topProcesos[0]?.[0] || "-"}</span>
             <span class="text-xs font-semibold text-blue-600">${fmtMoney(topProcesos[0]?.[1] || 0)}</span>
           </div>
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Incidencia #1</span>
-            <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topIncidencias[0]?.[0] || "N/A"}</span>
+            <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topIncidencias[0]?.[0] || "-"}</span>
             <span class="text-xs font-semibold text-rose-600">${fmtMoney(topIncidencias[0]?.[1] || 0)}</span>
           </div>
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Turno Crítico</span>
-            <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topTurnos[0]?.[0] || "N/A"}</span>
+            <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topTurnos[0]?.[0] || "-"}</span>
             <span class="text-xs font-semibold text-amber-600">${fmtMoney(topTurnos[0]?.[1] || 0)}</span>
           </div>
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Destino Crítico</span>
-            <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topDestinos[0]?.[0] || "N/A"}</span>
+            <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topDestinos[0]?.[0] || "-"}</span>
             <span class="text-xs font-semibold text-emerald-600">${fmtMoney(topDestinos[0]?.[1] || 0)}</span>
           </div>
         </div>
 
-        <!-- Bloque 3: Desglose Comparativo -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div class="border border-slate-200 rounded-xl p-4">
             <h4 class="font-bold text-slate-800 uppercase mb-2.5">Top 3 Procesos Vulnerados</h4>
             <div class="space-y-2">
-              ${topProcesos.map(([name, val]) => `
+              ${topProcesos.length > 0 ? topProcesos.map(([name, val]) => `
                 <div class="flex justify-between items-center border-b border-slate-100 pb-1">
                   <span class="font-medium text-slate-700">${name}</span>
                   <span class="font-bold text-slate-900">${fmtMoney(val)} <span class="text-slate-400 font-normal">(${totalMoney > 0 ? Math.round((val/totalMoney)*100) : 0}%)</span></span>
                 </div>
-              `).join("")}
+              `).join("") : `<span class="text-slate-400">Sin procesos asignados</span>`}
             </div>
           </div>
 
@@ -1085,7 +1203,6 @@
           </div>
         </div>
 
-        <!-- Bloque 4: Casos Más Relevantes para Presentación -->
         <div class="space-y-3">
           <div class="flex items-center justify-between border-b pb-1.5">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">2. Casos Más Relevantes (Top ${topCases.length} por Impacto)</h3>
@@ -1099,7 +1216,7 @@
                   <div class="flex items-center gap-2">
                     <span class="w-6 h-6 rounded-full bg-slate-900 text-[#ffe600] font-bold text-xs flex items-center justify-center">${idx + 1}</span>
                     <span class="font-bold text-sm text-slate-900">${c[COL.INCIDENCIA] || "Incidencia"}</span>
-                    <span class="font-mono text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">${c[COL.MU_HU] || "Sin MU/HU"}</span>
+                    <span class="font-mono text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">${isValidValue(c[COL.MU_HU]) ? c[COL.MU_HU] : "Sin MU/HU"}</span>
                     <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${String(c[COL.CLASIFICACION]).toUpperCase() === 'REACTIVO' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${c[COL.CLASIFICACION] || "-"}</span>
                   </div>
                   <span class="text-base font-extrabold text-rose-600">${fmtMoney(getRowAmount(c))}</span>
@@ -1107,17 +1224,17 @@
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-500 mb-2 bg-slate-50 p-2 rounded-lg">
                   <div><strong>Fecha:</strong> ${c[COL.FECHA] || "-"} (${c[COL.SEMANA] || "-"})</div>
-                  <div><strong>Proceso:</strong> ${c[COL.PROCESO] || "-"}</div>
-                  <div><strong>Destino:</strong> ${c[COL.DESTINO] || "-"}</div>
-                  <div><strong>Turno:</strong> ${c[COL.TURNO] || "-"}</div>
-                  <div class="col-span-2"><strong>Responsable:</strong> ${c[COL.RESPONSABLE] || "NA"}</div>
-                  <div class="col-span-2"><strong>TL:</strong> ${c[COL.TL] || "NA"}</div>
+                  <div><strong>Proceso:</strong> ${isValidValue(c[COL.PROCESO]) ? c[COL.PROCESO] : "-"}</div>
+                  <div><strong>Destino:</strong> ${isValidValue(c[COL.DESTINO]) ? c[COL.DESTINO] : "-"}</div>
+                  <div><strong>Turno:</strong> ${isValidValue(c[COL.TURNO]) ? c[COL.TURNO] : "-"}</div>
+                  <div class="col-span-2"><strong>Responsable:</strong> ${isValidValue(c[COL.RESPONSABLE]) ? c[COL.RESPONSABLE] : "-"}</div>
+                  <div class="col-span-2"><strong>TL:</strong> ${isValidValue(c[COL.TL]) ? c[COL.TL] : "-"}</div>
                 </div>
 
                 <p class="text-xs text-slate-700 leading-relaxed">
-                  <strong class="text-slate-900">Hallazgo:</strong> ${c[COL.DESCRIPCION] || "Sin descripción detallada."}
+                  <strong class="text-slate-900">Hallazgo:</strong> ${isValidValue(c[COL.DESCRIPCION]) ? c[COL.DESCRIPCION] : "Sin descripción detallada."}
                 </p>
-                ${c[COL.ACCIONABLES] && c[COL.ACCIONABLES] !== "NA" ? `
+                ${isValidValue(c[COL.ACCIONABLES]) ? `
                   <p class="text-xs text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded mt-2">
                     <strong>Accionable:</strong> ${c[COL.ACCIONABLES]}
                   </p>
@@ -1175,8 +1292,8 @@
     }
 
     function openModal(row) {
-      document.getElementById("modalBadge").innerText = `ID Auditoría: ${row[COL.ID_AUDITORIA] || "N/A"} • ${row[COL.CLASIFICACION] || ""}`;
-      document.getElementById("modalTitle").innerText = `${row[COL.INCIDENCIA]} | ${row[COL.MU_HU] || "Sin MU"} (${fmtMoney(getRowAmount(row))})`;
+      document.getElementById("modalBadge").innerText = `ID Auditoría: ${isValidValue(row[COL.ID_AUDITORIA]) ? row[COL.ID_AUDITORIA] : "N/A"} • ${row[COL.CLASIFICACION] || ""}`;
+      document.getElementById("modalTitle").innerText = `${row[COL.INCIDENCIA]} | ${isValidValue(row[COL.MU_HU]) ? row[COL.MU_HU] : "Sin MU"} (${fmtMoney(getRowAmount(row))})`;
 
       const metaFields = [
         ["Proceso", row[COL.PROCESO]],
@@ -1194,15 +1311,15 @@
       document.getElementById("modalGrid").innerHTML = metaFields.map(([k, v]) => `
         <div>
           <span class="text-[10px] font-semibold text-slate-400 uppercase block">${k}</span>
-          <span class="font-medium text-slate-800">${v || "NA"}</span>
+          <span class="font-medium text-slate-800">${isValidValue(v) ? v : "-"}</span>
         </div>
       `).join("");
 
-      document.getElementById("modalEmailTitle").innerText = row[COL.TITULO_CORREO] || "Sin título registrado";
-      document.getElementById("modalDesc").innerText = row[COL.DESCRIPCION] || "Sin descripción.";
+      document.getElementById("modalEmailTitle").innerText = isValidValue(row[COL.TITULO_CORREO]) ? row[COL.TITULO_CORREO] : "Sin título registrado";
+      document.getElementById("modalDesc").innerText = isValidValue(row[COL.DESCRIPCION]) ? row[COL.DESCRIPCION] : "Sin descripción.";
 
       const actionBox = document.getElementById("modalActionBox");
-      if (row[COL.ACCIONABLES] && row[COL.ACCIONABLES] !== "NA") {
+      if (isValidValue(row[COL.ACCIONABLES])) {
         document.getElementById("modalAction").innerText = row[COL.ACCIONABLES];
         actionBox.classList.remove("hidden");
       } else {
@@ -1210,7 +1327,7 @@
       }
 
       const mailBox = document.getElementById("modalMailDraftBox");
-      if (row[COL.REDACCION] && row[COL.REDACCION] !== "NA") {
+      if (isValidValue(row[COL.REDACCION])) {
         document.getElementById("modalMailDraft").innerText = row[COL.REDACCION];
         mailBox.classList.remove("hidden");
       } else {
@@ -1226,10 +1343,15 @@
       document.getElementById("detailModal").classList.remove("flex");
     }
 
+    // =========================================================================
+    // AGRUPACIONES LIMPIAS (IGNORAN REGISTROS SIN DATO PARA EVITAR DUDAS)
+    // =========================================================================
     function groupByCount(arr, key) {
       const map = {};
       arr.forEach(item => {
-        const k = item[key] || "Sin dato";
+        const rawVal = item[key];
+        if (!isValidValue(rawVal)) return; // Omitir registros sin dato
+        const k = String(rawVal).trim();
         map[k] = (map[k] || 0) + 1;
       });
       return Object.entries(map).sort((a, b) => b[1] - a[1]);
@@ -1238,7 +1360,9 @@
     function groupBySum(arr, key) {
       const map = {};
       arr.forEach(item => {
-        const k = item[key] || "Sin dato";
+        const rawVal = item[key];
+        if (!isValidValue(rawVal)) return; // Omitir registros sin dato
+        const k = String(rawVal).trim();
         map[k] = (map[k] || 0) + getRowAmount(item);
       });
       return Object.entries(map).sort((a, b) => b[1] - a[1]);
