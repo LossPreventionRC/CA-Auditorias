@@ -393,9 +393,9 @@
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN DE API Y COLUMNAS EXACTAS DE "BD General"
+    // URL DE TU WORKER DE CLOUDFLARE (CONECTADO A "BD General")
     // =========================================================================
-    const API_URL = "https://TU-WORKER.tu-subdominio.workers.dev";
+    const API_URL = "https://ca-lp.abraham-velazquezvelazquez.workers.dev";
 
     const COL = {
       SEMANA: "Semana",
@@ -449,7 +449,7 @@
       if (el) {
         tomSelectInstances[colName] = new TomSelect(el, {
           plugins: ['remove_button', 'clear_button'],
-          maxOptions: 2000,
+          maxOptions: 5000,
           onChange: () => {
             currentPage = 1;
             applyFilters();
@@ -458,13 +458,11 @@
       }
     });
 
-    // Función Toggle para aplicar/quitar filtros al hacer clic en una gráfica
     function toggleChartFilter(colName, value) {
       if (!value || value === "Sin dato" || value === "NA" || value === "null") return;
       const ts = tomSelectInstances[colName];
       if (!ts) return;
 
-      // Si el filtro está en la fila oculta (ej. TL o Responsable), mostrarla automáticamente
       if ([COL.TL, COL.RESPONSABLE, COL.STATUS, COL.IMPACTO, COL.SUP, COL.LUGAR].includes(colName)) {
         const extraRow = document.getElementById("extraFiltersRow");
         if (extraRow.classList.contains("hidden")) toggleExtraFilters();
@@ -472,10 +470,8 @@
 
       const currentVals = ts.getValue();
       if (currentVals.includes(value)) {
-        // Si ya estaba seleccionado, lo quitamos (toggle off)
         ts.removeItem(value);
       } else {
-        // Si no estaba, lo agregamos al multifiltro
         ts.addItem(value);
       }
     }
@@ -534,27 +530,27 @@
 
     async function fetchData(forceRefresh = false) {
       const icon = document.getElementById("refreshIcon");
+      const statusText = document.getElementById("lastUpdateText");
       icon.classList.add("animate-spin");
+      statusText.innerText = "Descargando registros desde Cloudflare Worker...";
 
       try {
-        if (API_URL.includes("TU-WORKER")) {
-          rawData = getMockData();
-          document.getElementById("lastUpdateText").innerText = "Vista Previa (Conecta tu API_URL de Cloudflare para cargar los 1,245+ registros)";
-        } else {
-          const endpoint = forceRefresh ? `${API_URL}?refresh=true` : API_URL;
-          const res = await fetch(endpoint);
-          const json = await res.json();
-          if (json.error) throw new Error(json.error);
+        const endpoint = forceRefresh ? `${API_URL}?refresh=true` : API_URL;
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error(`HTTP ${res.status} al conectar con el Worker`);
 
-          rawData = json.data;
-          const date = new Date(json.updatedAt);
-          document.getElementById("lastUpdateText").innerText = `Actualizado: ${date.toLocaleTimeString('es-MX')} • ${fmtNum(json.total)} registros cargados`;
-        }
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+
+        rawData = json.data || [];
+        const date = json.updatedAt ? new Date(json.updatedAt) : new Date();
+        statusText.innerText = `Conectado en vivo • Actualizado: ${date.toLocaleTimeString('es-MX')} • ${fmtNum(rawData.length)} registros`;
 
         populateMultiFilters();
         applyFilters();
       } catch (err) {
-        alert("Error al leer Google Sheets: " + err.message);
+        statusText.innerText = `Error de conexión: ${err.message}`;
+        alert("No se pudieron cargar los datos del Worker:\n" + err.message);
       } finally {
         icon.classList.remove("animate-spin");
       }
@@ -659,7 +655,7 @@
     function updateCharts() {
       const palette = ["#2563eb", "#f97316", "#8b5cf6", "#10b981", "#06b6d4", "#eab308", "#ec4899", "#64748b"];
 
-      // 1. Tendencia Semanal Apilada por Proceso (Clic filtra Semana + Proceso)
+      // 1. Tendencia Semanal Apilada por Proceso
       const weeks = [...new Set(filteredData.map(d => d[COL.SEMANA]).filter(Boolean))].sort((a, b) => {
         const numA = parseInt(a.replace(/\D/g, "")) || 0;
         const numB = parseInt(b.replace(/\D/g, "")) || 0;
@@ -684,7 +680,7 @@
         if (datasetLabel) toggleChartFilter(COL.PROCESO, datasetLabel);
       });
 
-      // 2. Tipo de Incidencia (Clic filtra Incidencia)
+      // 2. Tipo de Incidencia
       const incGroup = groupByCount(filteredData, COL.INCIDENCIA).slice(0, 8);
       renderChart("chartIncidencia", "doughnut", incGroup.map(i => i[0]), [{
         data: incGroup.map(i => i[1]),
@@ -694,7 +690,7 @@
         toggleChartFilter(COL.INCIDENCIA, label);
       });
 
-      // 3. Top Destinos (Clic filtra Destino)
+      // 3. Top Destinos
       const destGroup = groupBySum(filteredData, COL.DESTINO).slice(0, 10);
       renderChart("chartDestinos", "bar", destGroup.map(i => i[0]), [{
         label: `Impacto ${currentCurrency}`,
@@ -705,7 +701,7 @@
         toggleChartFilter(COL.DESTINO, label);
       });
 
-      // 4. Turno Responsable (Clic filtra Turno)
+      // 4. Turno Responsable
       const turnoGroup = groupByCount(filteredData, COL.TURNO);
       renderChart("chartTurnos", "bar", turnoGroup.map(i => i[0]), [{
         label: "Incidencias",
@@ -716,7 +712,7 @@
         toggleChartFilter(COL.TURNO, label);
       });
 
-      // 5. Top TL Ofensores (Clic filtra TL)
+      // 5. Top TL Ofensores
       const tlGroup = groupBySum(filteredData, COL.TL).filter(i => i[0] !== "NA" && i[0] !== "null").slice(0, 10);
       renderChart("chartTL", "bar", tlGroup.map(i => i[0]), [{
         label: `Impacto ${currentCurrency}`,
@@ -727,7 +723,7 @@
         toggleChartFilter(COL.TL, label);
       });
 
-      // 6. Top Reps Ofensores (Clic filtra Responsable)
+      // 6. Top Reps Ofensores
       const repGroup = groupBySum(filteredData, COL.RESPONSABLE).filter(i => i[0] !== "NA" && i[0] !== "null").slice(0, 10);
       renderChart("chartReps", "bar", repGroup.map(i => i[0]), [{
         label: `Impacto ${currentCurrency}`,
@@ -774,7 +770,6 @@
       });
     }
 
-    // Renderizar Tabla con 100% de los registros y Paginación
     function getSearchedAndSortedData() {
       const search = document.getElementById("searchTable").value.toLowerCase();
       return [...filteredData]
@@ -824,7 +819,6 @@
         </tr>
       `).join("");
 
-      // Actualizar barra de paginación
       document.getElementById("paginationInfo").innerText = total === 0
         ? "Sin registros que coincidan"
         : `Mostrando ${fmtNum(startIdx + 1)} - ${fmtNum(endIdx)} de ${fmtNum(total)} registros`;
@@ -838,7 +832,6 @@
       renderTable();
     }
 
-    // Exportar los datos filtrados actuales a CSV (Excel)
     function exportCSV() {
       const rows = getSearchedAndSortedData();
       if (rows.length === 0) return alert("No hay datos para exportar.");
@@ -933,14 +926,6 @@
         map[k] = (map[k] || 0) + getRowAmount(item);
       });
       return Object.entries(map).sort((a, b) => b[1] - a[1]);
-    }
-
-    function getMockData() {
-      return [
-        { [COL.SEMANA]: "2026 W13", [COL.FECHA]: "23/3/2026", [COL.ID_AUDITORIA]: "b07cd975", [COL.PROCESO]: "Expedition", [COL.LUGAR]: "Línea 68", [COL.MU_HU]: "240886E+15", [COL.DESTINO]: "MXCD12", [COL.INCIDENCIA]: "DESPACHADO", [COL.CLASIFICACION]: "REACTIVO", [COL.STATUS]: "Abierto", [COL.IMPACTO]: "Alto", [COL.TURNO]: "PRIMERO", [COL.RESPONSABLE]: "PERALES FLORES JOSE EMANUEL", [COL.LDAP]: "jperales", [COL.TL]: "RODRIGUEZ MONTES LUIS ALBERTO", [COL.SUP]: "SUPERVISOR A", [COL.USD]: 60517.89, [COL.MXN]: 1210357.8, [COL.AUDITOR]: "CRUZ DIMAS RICARDO", [COL.TITULO_CORREO]: "HU despachado 02/abril/2026", [COL.DESCRIPCION]: "Se detecta el HU 2408862345869130 destino a MXCD12 despachado.", [COL.ACCIONABLES]: "Retroalimentación en piso y bloqueo de rampa." },
-        { [COL.SEMANA]: "2026 W14", [COL.FECHA]: "2/4/2026", [COL.ID_AUDITORIA]: "2061c0f0", [COL.PROCESO]: "P2M", [COL.LUGAR]: "NTB", [COL.MU_HU]: "MU-TT-NT-7F0-70E", [COL.DESTINO]: "MXCD05", [COL.INCIDENCIA]: "LOST", [COL.CLASIFICACION]: "REACTIVO", [COL.STATUS]: "En investigación", [COL.IMPACTO]: "Crítico", [COL.TURNO]: "TERCERO", [COL.RESPONSABLE]: "LARIOS IBARRA KEVIN NOE", [COL.LDAP]: "klarios", [COL.TL]: "PONCE DE LEON ORTEGA ROBERTO", [COL.SUP]: "SUPERVISOR B", [COL.USD]: 28999.73, [COL.MXN]: 579994.6, [COL.AUDITOR]: "CRUZ DIMAS RICARDO", [COL.TITULO_CORREO]: "Pallet con el MU Perdido", [COL.DESCRIPCION]: "Durante la auditoría en NTB se detecta un pallet con 19 piezas sin MU Físico." },
-        { [COL.SEMANA]: "2026 W15", [COL.FECHA]: "6/4/2026", [COL.ID_AUDITORIA]: "a982f112", [COL.PROCESO]: "Armado de HU", [COL.LUGAR]: "Línea 1", [COL.MU_HU]: "2420135270007915", [COL.DESTINO]: "MXCD02", [COL.INCIDENCIA]: "PALLET SIN HU", [COL.CLASIFICACION]: "PREVENTIVO", [COL.STATUS]: "Cerrado", [COL.IMPACTO]: "Medio", [COL.TURNO]: "PRIMERO", [COL.RESPONSABLE]: "FRANCO PRIETO IRWING NATANAHEL", [COL.LDAP]: "ifranco", [COL.TL]: "QUIROZ PACHECO SAMANTHA DENISSE", [COL.SUP]: "SUPERVISOR A", [COL.USD]: 26985.71, [COL.MXN]: 539714.2, [COL.AUDITOR]: "ARELLANO MERIDA MARGARITA", [COL.TITULO_CORREO]: "Inconsistencias detectadas en HU", [COL.DESCRIPCION]: "Se halla pallet sin remito en línea 1 cerrado con 21 MUs." }
-      ];
     }
 
     fetchData();
