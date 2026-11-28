@@ -19,12 +19,10 @@
     .meli-header { background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%); border-bottom: 3px solid #ffe600; }
     .card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
     
-    /* Scrollbar limpio */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 
-    /* Estilos limpios al imprimir el reporte ejecutivo */
     @media print {
       body * { visibility: hidden; }
       #reportModal, #reportModal * { visibility: visible; }
@@ -128,35 +126,35 @@
       </div>
     </section>
 
-    <!-- KPIS EJECUTIVOS -->
+    <!-- KPIS EJECUTIVOS (MONTO + PORCENTAJE + CASOS) -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="card p-5 border-l-4 border-l-blue-600 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Incidencias</p>
-          <h2 id="kpiCount" class="text-3xl font-bold text-slate-900 mt-1">0</h2>
-          <p id="kpiCountSub" class="text-xs text-slate-400 mt-1">De 0 registros totales</p>
-        </div>
-        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-        </div>
-      </div>
-
       <div class="card p-5 border-l-4 border-l-rose-600 flex items-center justify-between">
         <div>
           <p id="kpiMoneyLabel" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Impacto Total (USD)</p>
           <h2 id="kpiMoney" class="text-3xl font-bold text-slate-900 mt-1">$0</h2>
-          <p id="kpiAvgMoney" class="text-xs text-slate-400 mt-1">Promedio: $0 / caso</p>
+          <p id="kpiMoneySub" class="text-xs text-slate-500 font-medium mt-1">100% del corte • Promedio: $0</p>
         </div>
         <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
           <i data-lucide="dollar-sign" class="w-6 h-6"></i>
         </div>
       </div>
 
+      <div class="card p-5 border-l-4 border-l-blue-600 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Incidencias</p>
+          <h2 id="kpiCount" class="text-3xl font-bold text-slate-900 mt-1">0</h2>
+          <p id="kpiCountSub" class="text-xs text-slate-500 font-medium mt-1">100% de 0 registros totales</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+      </div>
+
       <div class="card p-5 border-l-4 border-l-amber-500 flex items-center justify-between">
         <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tasa Reactiva</p>
-          <h2 id="kpiReactivo" class="text-3xl font-bold text-slate-900 mt-1">0%</h2>
-          <p id="kpiReactivoSub" class="text-xs text-slate-400 mt-1">0 Reactivos / 0 Preventivos</p>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Impacto Reactivo vs Prev.</p>
+          <h2 id="kpiReactivo" class="text-2xl font-bold text-slate-900 mt-1">$0 <span class="text-base text-amber-600">(0%)</span></h2>
+          <p id="kpiReactivoSub" class="text-xs text-slate-500 font-medium mt-1">0 Reactivos / 0 Preventivos</p>
         </div>
         <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
           <i data-lucide="activity" class="w-6 h-6"></i>
@@ -165,9 +163,9 @@
 
       <div class="card p-5 border-l-4 border-l-emerald-600 flex items-center justify-between">
         <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Proceso Crítico</p>
-          <h2 id="kpiTopProceso" class="text-xl font-bold text-slate-900 mt-1 truncate max-w-[190px]">-</h2>
-          <p id="kpiTopProcesoSub" class="text-xs text-slate-400 mt-1">$0 en impacto</p>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Proceso Crítico (Impacto)</p>
+          <h2 id="kpiTopProceso" class="text-xl font-bold text-slate-900 mt-1 truncate max-w-[195px]">-</h2>
+          <p id="kpiTopProcesoSub" class="text-xs text-slate-500 font-medium mt-1">$0 (0% • 0 casos)</p>
         </div>
         <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
           <i data-lucide="layers" class="w-6 h-6"></i>
@@ -175,15 +173,15 @@
       </div>
     </section>
 
-    <!-- FILA 1 GRÁFICAS: TENDENCIA SEMANAL Y TIPO INCIDENCIA -->
+    <!-- FILA 1 GRÁFICAS: TENDENCIA SEMANAL Y TIPO INCIDENCIA (AMBAS POR IMPACTO + % + CASOS) -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="card p-5 lg:col-span-2">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Tendencia Semanal por Proceso</h3>
-            <p class="text-xs text-slate-400">Clic en una barra para filtrar Semana + Proceso (solo registros con dato)</p>
+            <h3 class="text-sm font-bold text-slate-800">Tendencia Semanal por Proceso (Monto y %)</h3>
+            <p class="text-xs text-slate-400">Clic en una barra para filtrar Semana + Proceso</p>
           </div>
-          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
+          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Impacto + % + Casos</span>
         </div>
         <div class="h-72">
           <canvas id="chartWeekly"></canvas>
@@ -193,10 +191,10 @@
       <div class="card p-5">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Distribución por Tipo de Incidencia</h3>
-            <p class="text-xs text-slate-400">Clic en un segmento para filtrar</p>
+            <h3 class="text-sm font-bold text-slate-800">Impacto por Tipo de Incidencia</h3>
+            <p class="text-xs text-slate-400">Participación económica (%), monto y casos</p>
           </div>
-          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
+          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Impacto + %</span>
         </div>
         <div class="h-72">
           <canvas id="chartIncidencia"></canvas>
@@ -204,15 +202,15 @@
       </div>
     </section>
 
-    <!-- FILA 2 GRÁFICAS: DESTINOS Y TURNO -->
+    <!-- FILA 2 GRÁFICAS: DESTINOS Y TURNO (AMBAS POR IMPACTO + % + CASOS) -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="card p-5 lg:col-span-2">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Destinos con mayor impacto</h3>
+            <h3 class="text-sm font-bold text-slate-800">Destinos con Mayor Impacto (Monto y %)</h3>
             <p class="text-xs text-slate-400">Top 10 estaciones válidas (excluye sin dato)</p>
           </div>
-          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
+          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Impacto + % + Casos</span>
         </div>
         <div class="h-64">
           <canvas id="chartDestinos"></canvas>
@@ -222,10 +220,10 @@
       <div class="card p-5">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Incidencias por Turno</h3>
-            <p class="text-xs text-slate-400">Turnos operativos asignados</p>
+            <h3 class="text-sm font-bold text-slate-800">Impacto por Turno (Monto y %)</h3>
+            <p class="text-xs text-slate-400">Monto, participación % y total de casos</p>
           </div>
-          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
+          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Impacto + %</span>
         </div>
         <div class="h-64">
           <canvas id="chartTurnos"></canvas>
@@ -238,10 +236,10 @@
       <div class="card p-5">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Top 10 TL Ofensores</h3>
+            <h3 class="text-sm font-bold text-slate-800">Top 10 TL Ofensores (Monto y %)</h3>
             <p class="text-xs text-slate-400">Clic en un TL para filtrar sus casos</p>
           </div>
-          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
+          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Impacto + % + Casos</span>
         </div>
         <div class="h-72">
           <canvas id="chartTL"></canvas>
@@ -251,10 +249,10 @@
       <div class="card p-5">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Top 10 Responsables</h3>
+            <h3 class="text-sm font-bold text-slate-800">Top 10 Responsables (Monto y %)</h3>
             <p class="text-xs text-slate-400">Clic en un colaborador para filtrar sus casos</p>
           </div>
-          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
+          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Impacto + % + Casos</span>
         </div>
         <div class="h-72">
           <canvas id="chartReps"></canvas>
@@ -267,7 +265,7 @@
       <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h3 class="text-sm font-bold text-slate-800">Detalle de incidencias (<span id="tableTotalCount">0</span> registros)</h3>
-          <p class="text-xs text-slate-400">Haz clic en cualquier fila para ver trazabilidad completa, accionables y correo</p>
+          <p class="text-xs text-slate-400">Incluye monto económico y porcentaje individual respecto al corte filtrado</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -304,7 +302,7 @@
               <th class="py-3 px-4 font-semibold">Status</th>
               <th class="py-3 px-4 font-semibold">Turno</th>
               <th class="py-3 px-4 font-semibold">Responsable / TL</th>
-              <th id="thMoney" class="py-3 px-4 font-semibold text-right">USD</th>
+              <th id="thMoney" class="py-3 px-4 font-semibold text-right">USD (%)</th>
             </tr>
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -366,7 +364,6 @@
   <div id="reportModal" class="fixed inset-0 bg-slate-900/75 hidden items-center justify-center z-50 p-3 sm:p-6 overflow-y-auto" onclick="if(event.target===this) closeReportModal()">
     <div id="reportModalContent" class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
       
-      <!-- Encabezado Corporativo del Reporte -->
       <div class="bg-slate-900 text-white px-6 py-5 border-b-4 border-[#ffe600] flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="bg-[#ffe600] text-slate-900 font-extrabold px-3 py-1 rounded text-sm">MXRC03</div>
@@ -390,7 +387,6 @@
         </div>
       </div>
 
-      <!-- Cuerpo del Reporte -->
       <div id="reportBody" class="p-6 overflow-y-auto space-y-6 text-slate-800"></div>
 
     </div>
@@ -439,9 +435,6 @@
       COL.STATUS, COL.IMPACTO, COL.SUP, COL.TL, COL.RESPONSABLE, COL.LUGAR
     ];
 
-    // =========================================================================
-    // VALIDACIÓN DE DATOS LIMPIOS (EVITA MOSTRAR VACÍOS O "NA" EN GRÁFICAS)
-    // =========================================================================
     const INVALID_VALUES = new Set([
       "", "na", "n/a", "null", "undefined", "pendiente", "sin dato", "sin datos",
       "-", "--", "#n/a", "#value!", "#ref!", "0", "false", "none"
@@ -455,7 +448,7 @@
 
     let rawData = [];
     let filteredData = [];
-    let filterState = {}; // { [colName]: { options: [], selected: Set() } }
+    let filterState = {};
     let charts = {};
     let currentCurrency = "USD";
     let currentPage = 1;
@@ -464,7 +457,7 @@
     lucide.createIcons();
 
     // =========================================================================
-    // COMPONENTE DE MULTIFILTRO LOOKER STUDIO (CHECKBOXES + BOTÓN "SOLAMENTE")
+    // MULTIFILTROS LOOKER STUDIO (CHECKBOXES + BOTÓN "SOLAMENTE")
     // =========================================================================
     function initLookerFilters() {
       MULTIFILTER_COLUMNS.forEach(colName => {
@@ -483,17 +476,14 @@
             </button>
 
             <div id="panel-${safeId}" class="hidden absolute left-0 mt-1 w-64 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden">
-              <!-- Buscador interno -->
               <div class="p-2 border-b border-slate-100 bg-slate-50">
                 <input type="text" id="search-${safeId}" onkeyup="filterDropdownOptions('${colName}')" placeholder="Buscar ${colName}..."
                   class="w-full text-xs bg-white border border-slate-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:border-blue-500">
               </div>
-              <!-- Acciones rápidas -->
               <div class="px-3 py-1.5 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between text-[11px]">
                 <button type="button" onclick="selectAllFilter('${colName}')" class="text-blue-600 hover:underline font-semibold">Seleccionar todo</button>
                 <button type="button" onclick="clearSingleFilter('${colName}')" class="text-slate-500 hover:text-slate-800 font-medium">Limpiar</button>
               </div>
-              <!-- Lista de Checkboxes + Botón Solamente -->
               <div id="list-${safeId}" class="max-h-56 overflow-y-auto divide-y divide-slate-50 p-1"></div>
             </div>
           </div>
@@ -502,7 +492,6 @@
       lucide.createIcons();
     }
 
-    // Cerrar menús al hacer clic fuera
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".looker-dropdown-wrapper")) {
         document.querySelectorAll("[id^='panel-']").forEach(p => p.classList.add("hidden"));
@@ -580,7 +569,6 @@
       applyFilters();
     }
 
-    // Acción "Solamente" estilo Looker Studio
     function selectOnlyFilter(colName, value) {
       const state = filterState[colName];
       if (!state) return;
@@ -657,7 +645,7 @@
     initLookerFilters();
 
     // =========================================================================
-    // NORMALIZACIÓN DE FECHAS Y CONTROLES GENERALES
+    // NORMALIZACIÓN Y FORMATEADORES (MONTO + PORCENTAJE + CASOS)
     // =========================================================================
     function normalizeSheetDate(dateStr) {
       if (!dateStr) return "";
@@ -703,7 +691,7 @@
         : "px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition";
 
       document.getElementById("kpiMoneyLabel").innerText = `Impacto Total (${curr})`;
-      document.getElementById("thMoney").innerText = curr;
+      document.getElementById("thMoney").innerText = `${curr} (%)`;
 
       updateKPIs();
       updateCharts();
@@ -717,6 +705,7 @@
     }).format(val || 0);
 
     const fmtNum = (val) => new Intl.NumberFormat('es-MX').format(val || 0);
+    const fmtPct = (part, total) => total > 0 ? ((part / total) * 100).toFixed(1) + "%" : "0.0%";
 
     function parseAmount(val) {
       if (typeof val === 'number') return val;
@@ -780,7 +769,6 @@
         });
 
         state.options = uniqueValues;
-        // Limpiar selecciones que ya no existan
         for (const sel of state.selected) {
           if (!uniqueValues.includes(sel)) state.selected.delete(sel);
         }
@@ -850,35 +838,61 @@
       renderTable();
     }
 
+    // =========================================================================
+    // AGRUPACIÓN UNIFICADA: DEVUELVE [clave, { sum: monto, count: casos }]
+    // =========================================================================
+    function groupMetrics(arr, key) {
+      const map = {};
+      arr.forEach(item => {
+        const rawVal = item[key];
+        if (!isValidValue(rawVal)) return;
+        const k = String(rawVal).trim();
+        if (!map[k]) map[k] = { sum: 0, count: 0 };
+        map[k].sum += getRowAmount(item);
+        map[k].count += 1;
+      });
+      // Ordenar siempre por mayor impacto económico
+      return Object.entries(map).sort((a, b) => b[1].sum - a[1].sum);
+    }
+
     function updateKPIs() {
+      const globalMoney = rawData.reduce((acc, d) => acc + getRowAmount(d), 0);
       const count = filteredData.length;
       const totalMoney = filteredData.reduce((acc, d) => acc + getRowAmount(d), 0);
       const avgMoney = count > 0 ? totalMoney / count : 0;
 
-      const reactivos = filteredData.filter(d => String(d[COL.CLASIFICACION]).toUpperCase() === "REACTIVO").length;
-      const preventivos = filteredData.filter(d => String(d[COL.CLASIFICACION]).toUpperCase() === "PREVENTIVO").length;
-      const pctReactivo = count > 0 ? Math.round((reactivos / count) * 100) : 0;
+      const pctOfGlobalMoney = fmtPct(totalMoney, globalMoney);
+      const pctOfGlobalCount = fmtPct(count, rawData.length);
 
-      // Solo considerar procesos válidos (sin NA / vacíos)
-      const topProc = groupBySum(filteredData, COL.PROCESO)[0] || ["Sin registros", 0];
+      const reactivos = filteredData.filter(d => String(d[COL.CLASIFICACION]).toUpperCase() === "REACTIVO");
+      const preventivos = filteredData.filter(d => String(d[COL.CLASIFICACION]).toUpperCase() === "PREVENTIVO");
+      const moneyReactivo = reactivos.reduce((acc, d) => acc + getRowAmount(d), 0);
+      const pctReactivoMoney = fmtPct(moneyReactivo, totalMoney);
+
+      const topProc = groupMetrics(filteredData, COL.PROCESO)[0] || ["Sin registros", { sum: 0, count: 0 }];
+      const topProcPct = fmtPct(topProc[1].sum, totalMoney);
+
+      document.getElementById("kpiMoney").innerText = fmtMoney(totalMoney);
+      document.getElementById("kpiMoneySub").innerText = `${pctOfGlobalMoney} del histórico • Prom: ${fmtMoney(avgMoney)}`;
 
       document.getElementById("kpiCount").innerText = fmtNum(count);
-      document.getElementById("kpiCountSub").innerText = `De ${fmtNum(rawData.length)} registros totales`;
-      document.getElementById("kpiMoney").innerText = fmtMoney(totalMoney);
-      document.getElementById("kpiAvgMoney").innerText = `Promedio: ${fmtMoney(avgMoney)} / caso`;
-      document.getElementById("kpiReactivo").innerText = `${pctReactivo}%`;
-      document.getElementById("kpiReactivoSub").innerText = `${fmtNum(reactivos)} Reactivos / ${fmtNum(preventivos)} Preventivos`;
+      document.getElementById("kpiCountSub").innerText = `${pctOfGlobalCount} de ${fmtNum(rawData.length)} registros totales`;
+
+      document.getElementById("kpiReactivo").innerHTML = `${fmtMoney(moneyReactivo)} <span class="text-base text-amber-600">(${pctReactivoMoney})</span>`;
+      document.getElementById("kpiReactivoSub").innerText = `${fmtNum(reactivos.length)} Reactivos / ${fmtNum(preventivos.length)} Preventivos`;
+
       document.getElementById("kpiTopProceso").innerText = topProc[0];
-      document.getElementById("kpiTopProcesoSub").innerText = `${fmtMoney(topProc[1])} en impacto`;
+      document.getElementById("kpiTopProcesoSub").innerText = `${fmtMoney(topProc[1].sum)} (${topProcPct} • ${fmtNum(topProc[1].count)} casos)`;
     }
 
     // =========================================================================
-    // GRÁFICAS LIMPIAS (EXCLUYE AUTOMÁTICAMENTE CASOS SIN DATO / NA)
+    // GRÁFICAS CALCULADAS POR IMPACTO ECONÓMICO + PORCENTAJE (%) + CASOS
     // =========================================================================
     function updateCharts() {
       const palette = ["#2563eb", "#f97316", "#8b5cf6", "#10b981", "#06b6d4", "#eab308", "#ec4899", "#64748b"];
+      const totalFilteredMoney = filteredData.reduce((acc, d) => acc + getRowAmount(d), 0);
 
-      // 1. Tendencia Semanal Apilada por Proceso (Solo semanas y procesos válidos)
+      // 1. Tendencia Semanal Apilada por Proceso (Monto + % + Casos)
       const validWeeklyRows = filteredData.filter(d => isValidValue(d[COL.SEMANA]) && isValidValue(d[COL.PROCESO]));
       const weeks = [...new Set(validWeeklyRows.map(d => String(d[COL.SEMANA]).trim()))].sort((a, b) => {
         const numA = parseInt(a.replace(/\D/g, "")) || 0;
@@ -887,81 +901,139 @@
       });
       const procesos = [...new Set(validWeeklyRows.map(d => String(d[COL.PROCESO]).trim()))];
 
-      const weeklyDatasets = procesos.map((proc, idx) => ({
-        label: proc,
-        data: weeks.map(w => validWeeklyRows
-          .filter(d => String(d[COL.SEMANA]).trim() === w && String(d[COL.PROCESO]).trim() === proc)
-          .reduce((sum, d) => sum + getRowAmount(d), 0)
-        ),
-        backgroundColor: palette[idx % palette.length],
-        borderRadius: 3
-      }));
+      const weeklyDatasets = procesos.map((proc, idx) => {
+        const countsByWeek = [];
+        const sumsByWeek = weeks.map(w => {
+          const matches = validWeeklyRows.filter(d => String(d[COL.SEMANA]).trim() === w && String(d[COL.PROCESO]).trim() === proc);
+          countsByWeek.push(matches.length);
+          return matches.reduce((sum, d) => sum + getRowAmount(d), 0);
+        });
+        return {
+          label: proc,
+          data: sumsByWeek,
+          counts: countsByWeek,
+          backgroundColor: palette[idx % palette.length],
+          borderRadius: 3
+        };
+      });
 
       renderChart("chartWeekly", "bar", weeks, weeklyDatasets, {
         scales: { x: { stacked: true }, y: { stacked: true } }
       }, (label, datasetLabel) => {
         toggleChartFilter(COL.SEMANA, label);
         if (datasetLabel) toggleChartFilter(COL.PROCESO, datasetLabel);
-      }, true);
+      }, totalFilteredMoney);
 
-      // 2. Tipo de Incidencia (Solo incidencias válidas)
-      const incGroup = groupByCount(filteredData, COL.INCIDENCIA).slice(0, 8);
+      // 2. Impacto por Tipo de Incidencia (Calculado por Monto + % + Casos)
+      const incGroup = groupMetrics(filteredData, COL.INCIDENCIA).slice(0, 8);
+      const incTotalSum = incGroup.reduce((acc, i) => acc + i[1].sum, 0);
       renderChart("chartIncidencia", "doughnut", incGroup.map(i => i[0]), [{
-        data: incGroup.map(i => i[1]),
+        data: incGroup.map(i => i[1].sum),
+        counts: incGroup.map(i => i[1].count),
         backgroundColor: palette,
         borderWidth: 2
-      }], { plugins: { legend: { position: 'right' } } }, (label) => {
+      }], {
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: {
+              boxWidth: 12,
+              font: { size: 11 },
+              generateLabels: (chart) => {
+                const ds = chart.data.datasets[0];
+                return chart.data.labels.map((lbl, i) => {
+                  const val = ds.data[i];
+                  const pct = fmtPct(val, incTotalSum);
+                  return {
+                    text: `${lbl} (${pct})`,
+                    fillStyle: ds.backgroundColor[i],
+                    strokeStyle: ds.backgroundColor[i],
+                    hidden: !chart.getDataVisibility(i),
+                    index: i
+                  };
+                });
+              }
+            }
+          }
+        }
+      }, (label) => {
         toggleChartFilter(COL.INCIDENCIA, label);
-      }, false);
+      }, incTotalSum);
 
-      // 3. Top Destinos (Solo destinos válidos)
-      const destGroup = groupBySum(filteredData, COL.DESTINO).slice(0, 10);
+      // 3. Top Destinos (Monto + % + Casos)
+      const destGroup = groupMetrics(filteredData, COL.DESTINO).slice(0, 10);
       renderChart("chartDestinos", "bar", destGroup.map(i => i[0]), [{
         label: `Impacto ${currentCurrency}`,
-        data: destGroup.map(i => i[1]),
+        data: destGroup.map(i => i[1].sum),
+        counts: destGroup.map(i => i[1].count),
         backgroundColor: "#2563eb",
         borderRadius: 6
       }], {}, (label) => {
         toggleChartFilter(COL.DESTINO, label);
-      }, true);
+      }, totalFilteredMoney);
 
-      // 4. Turno Responsable (Solo turnos válidos)
-      const turnoGroup = groupByCount(filteredData, COL.TURNO);
+      // 4. Impacto por Turno Responsable (Monto + % + Casos)
+      const turnoGroup = groupMetrics(filteredData, COL.TURNO);
+      const turnoTotalSum = turnoGroup.reduce((acc, i) => acc + i[1].sum, 0);
       renderChart("chartTurnos", "bar", turnoGroup.map(i => i[0]), [{
-        label: "Incidencias",
-        data: turnoGroup.map(i => i[1]),
+        label: `Impacto ${currentCurrency}`,
+        data: turnoGroup.map(i => i[1].sum),
+        counts: turnoGroup.map(i => i[1].count),
         backgroundColor: ["#f59e0b", "#3b82f6", "#8b5cf6", "#10b981", "#06b6d4"],
         borderRadius: 6
       }], { indexAxis: 'y' }, (label) => {
         toggleChartFilter(COL.TURNO, label);
-      }, false);
+      }, turnoTotalSum);
 
-      // 5. Top TL Ofensores (Solo TLs válidos)
-      const tlGroup = groupBySum(filteredData, COL.TL).slice(0, 10);
+      // 5. Top TL Ofensores (Monto + % + Casos)
+      const tlGroup = groupMetrics(filteredData, COL.TL).slice(0, 10);
       renderChart("chartTL", "bar", tlGroup.map(i => i[0]), [{
         label: `Impacto ${currentCurrency}`,
-        data: tlGroup.map(i => i[1]),
+        data: tlGroup.map(i => i[1].sum),
+        counts: tlGroup.map(i => i[1].count),
         backgroundColor: "#0f172a",
         borderRadius: 4
       }], { indexAxis: 'y' }, (label) => {
         toggleChartFilter(COL.TL, label);
-      }, true);
+      }, totalFilteredMoney);
 
-      // 6. Top Reps Ofensores (Solo Responsables válidos)
-      const repGroup = groupBySum(filteredData, COL.RESPONSABLE).slice(0, 10);
+      // 6. Top Reps Ofensores (Monto + % + Casos)
+      const repGroup = groupMetrics(filteredData, COL.RESPONSABLE).slice(0, 10);
       renderChart("chartReps", "bar", repGroup.map(i => i[0]), [{
         label: `Impacto ${currentCurrency}`,
-        data: repGroup.map(i => i[1]),
+        data: repGroup.map(i => i[1].sum),
+        counts: repGroup.map(i => i[1].count),
         backgroundColor: "#e11d48",
         borderRadius: 4
       }], { indexAxis: 'y' }, (label) => {
         toggleChartFilter(COL.RESPONSABLE, label);
-      }, true);
+      }, totalFilteredMoney);
     }
 
-    function renderChart(canvasId, type, labels, datasets, extraOptions = {}, onClickCallback = null, isMoney = false) {
+    function renderChart(canvasId, type, labels, datasets, extraOptions = {}, onClickCallback = null, totalReferenceMoney = 0) {
       if (charts[canvasId]) charts[canvasId].destroy();
       const ctx = document.getElementById(canvasId).getContext("2d");
+
+      const defaultPlugins = {
+        legend: {
+          display: type === 'doughnut' || datasets.length > 1,
+          labels: { boxWidth: 12, font: { size: 11 } }
+        },
+        tooltip: {
+          callbacks: {
+            label: (context) => {
+              const idx = context.dataIndex;
+              const val = type === 'doughnut'
+                ? context.parsed
+                : (extraOptions.indexAxis === 'y' ? context.parsed.x : context.parsed.y);
+              const count = context.dataset.counts ? context.dataset.counts[idx] : 0;
+              const pct = fmtPct(val, totalReferenceMoney);
+              const title = type === 'doughnut' ? context.label : (context.dataset.label || context.label);
+              return `${title}: ${fmtMoney(val)} (${pct} • ${fmtNum(count)} casos)`;
+            }
+          }
+        }
+      };
 
       charts[canvasId] = new Chart(ctx, {
         type,
@@ -983,24 +1055,11 @@
               onClickCallback(clickedLabel, clickedDatasetLabel);
             }
           },
+          ...extraOptions,
           plugins: {
-            legend: {
-              display: type === 'doughnut' || datasets.length > 1,
-              labels: { boxWidth: 12, font: { size: 11 } }
-            },
-            tooltip: {
-              callbacks: {
-                label: (context) => {
-                  const val = context.parsed.y !== undefined && type !== 'doughnut'
-                    ? (extraOptions.indexAxis === 'y' ? context.parsed.x : context.parsed.y)
-                    : context.parsed;
-                  const prefix = context.dataset.label ? `${context.dataset.label}: ` : `${context.label}: `;
-                  return isMoney ? `${prefix}${fmtMoney(val)}` : `${prefix}${fmtNum(val)} casos`;
-                }
-              }
-            }
-          },
-          ...extraOptions
+            ...defaultPlugins,
+            ...(extraOptions.plugins || {})
+          }
         }
       });
     }
@@ -1015,6 +1074,7 @@
     function renderTable() {
       const allRows = getSearchedAndSortedData();
       const total = allRows.length;
+      const totalCutMoney = allRows.reduce((sum, r) => sum + getRowAmount(r), 0);
       document.getElementById("tableTotalCount").innerText = fmtNum(total);
 
       const pageSizeVal = document.getElementById("pageSizeSelect").value;
@@ -1028,31 +1088,38 @@
       const pageRows = allRows.slice(startIdx, endIdx);
 
       const tbody = document.getElementById("tableBody");
-      tbody.innerHTML = pageRows.map((row) => `
-        <tr onclick='openModal(${JSON.stringify(row).replace(/'/g, "&#39;")})' class="hover:bg-blue-50/60 cursor-pointer transition">
-          <td class="py-2.5 px-4 whitespace-nowrap">
-            <span class="font-semibold text-slate-800">${row[COL.SEMANA] || "-"}</span>
-            <div class="text-[11px] text-slate-400">${row[COL.FECHA] || ""}</div>
-          </td>
-          <td class="py-2.5 px-4 font-mono text-[11px] text-slate-500">${row[COL.ID_AUDITORIA] || "-"}</td>
-          <td class="py-2.5 px-4 font-medium">${row[COL.PROCESO] || "-"}</td>
-          <td class="py-2.5 px-4 font-mono text-[11px] text-blue-700 font-semibold">${row[COL.MU_HU] || "-"}</td>
-          <td class="py-2.5 px-4"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold">${row[COL.DESTINO] || "-"}</span></td>
-          <td class="py-2.5 px-4">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${getBadgeColor(row[COL.INCIDENCIA])}">
-              ${row[COL.INCIDENCIA] || "-"}
-            </span>
-          </td>
-          <td class="py-2.5 px-4 text-[11px] font-medium text-slate-600">${row[COL.CLASIFICACION] || "-"}</td>
-          <td class="py-2.5 px-4 text-[11px] font-medium text-slate-600">${row[COL.STATUS] || "-"}</td>
-          <td class="py-2.5 px-4 text-slate-600">${row[COL.TURNO] || "-"}</td>
-          <td class="py-2.5 px-4">
-            <div class="font-medium text-slate-800 truncate max-w-[180px]">${isValidValue(row[COL.RESPONSABLE]) ? row[COL.RESPONSABLE] : "-"}</div>
-            <div class="text-[10px] text-slate-400 truncate max-w-[180px]">TL: ${isValidValue(row[COL.TL]) ? row[COL.TL] : "-"}</div>
-          </td>
-          <td class="py-2.5 px-4 text-right font-bold text-slate-900">${fmtMoney(getRowAmount(row))}</td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = pageRows.map((row) => {
+        const amt = getRowAmount(row);
+        const pct = fmtPct(amt, totalCutMoney);
+        return `
+          <tr onclick='openModal(${JSON.stringify(row).replace(/'/g, "&#39;")})' class="hover:bg-blue-50/60 cursor-pointer transition">
+            <td class="py-2.5 px-4 whitespace-nowrap">
+              <span class="font-semibold text-slate-800">${row[COL.SEMANA] || "-"}</span>
+              <div class="text-[11px] text-slate-400">${row[COL.FECHA] || ""}</div>
+            </td>
+            <td class="py-2.5 px-4 font-mono text-[11px] text-slate-500">${row[COL.ID_AUDITORIA] || "-"}</td>
+            <td class="py-2.5 px-4 font-medium">${row[COL.PROCESO] || "-"}</td>
+            <td class="py-2.5 px-4 font-mono text-[11px] text-blue-700 font-semibold">${row[COL.MU_HU] || "-"}</td>
+            <td class="py-2.5 px-4"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold">${row[COL.DESTINO] || "-"}</span></td>
+            <td class="py-2.5 px-4">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${getBadgeColor(row[COL.INCIDENCIA])}">
+                ${row[COL.INCIDENCIA] || "-"}
+              </span>
+            </td>
+            <td class="py-2.5 px-4 text-[11px] font-medium text-slate-600">${row[COL.CLASIFICACION] || "-"}</td>
+            <td class="py-2.5 px-4 text-[11px] font-medium text-slate-600">${row[COL.STATUS] || "-"}</td>
+            <td class="py-2.5 px-4 text-slate-600">${row[COL.TURNO] || "-"}</td>
+            <td class="py-2.5 px-4">
+              <div class="font-medium text-slate-800 truncate max-w-[180px]">${isValidValue(row[COL.RESPONSABLE]) ? row[COL.RESPONSABLE] : "-"}</div>
+              <div class="text-[10px] text-slate-400 truncate max-w-[180px]">TL: ${isValidValue(row[COL.TL]) ? row[COL.TL] : "-"}</div>
+            </td>
+            <td class="py-2.5 px-4 text-right whitespace-nowrap">
+              <span class="font-bold text-slate-900">${fmtMoney(amt)}</span>
+              <span class="text-[10px] text-slate-400 block">${pct}</span>
+            </td>
+          </tr>
+        `;
+      }).join("");
 
       document.getElementById("paginationInfo").innerText = total === 0
         ? "Sin registros que coincidan"
@@ -1068,7 +1135,7 @@
     }
 
     // =========================================================================
-    // GENERADOR DE REPORTE CORPORATIVO EJECUTIVO (SIN DATOS VACÍOS)
+    // GENERADOR DE REPORTE CORPORATIVO EJECUTIVO (MONTO + % + CASOS)
     // =========================================================================
     function generateExecutiveReport() {
       const data = getSearchedAndSortedData();
@@ -1100,20 +1167,20 @@
 
       const reactivos = data.filter(r => String(r[COL.CLASIFICACION]).toUpperCase() === "REACTIVO");
       const preventivos = data.filter(r => String(r[COL.CLASIFICACION]).toUpperCase() === "PREVENTIVO");
-      const pctReactivo = Math.round((reactivos.length / totalCount) * 100);
       const moneyReactivo = reactivos.reduce((sum, r) => sum + getRowAmount(r), 0);
       const moneyPreventivo = preventivos.reduce((sum, r) => sum + getRowAmount(r), 0);
+      const pctReactivoMoney = fmtPct(moneyReactivo, totalMoney);
+      const pctPreventivoMoney = fmtPct(moneyPreventivo, totalMoney);
 
-      // Todas las agrupaciones usan groupBySum que ya filtra isValidValue()
-      const topProcesos = groupBySum(data, COL.PROCESO).slice(0, 3);
-      const topIncidencias = groupBySum(data, COL.INCIDENCIA).slice(0, 3);
-      const topTurnos = groupBySum(data, COL.TURNO).slice(0, 3);
-      const topDestinos = groupBySum(data, COL.DESTINO).slice(0, 3);
-      const topTLs = groupBySum(data, COL.TL).slice(0, 3);
+      const topProcesos = groupMetrics(data, COL.PROCESO).slice(0, 3);
+      const topIncidencias = groupMetrics(data, COL.INCIDENCIA).slice(0, 3);
+      const topTurnos = groupMetrics(data, COL.TURNO).slice(0, 3);
+      const topDestinos = groupMetrics(data, COL.DESTINO).slice(0, 3);
+      const topTLs = groupMetrics(data, COL.TL).slice(0, 3);
 
       const topCases = data.slice(0, 5);
       const top5Sum = topCases.reduce((sum, r) => sum + getRowAmount(r), 0);
-      const top5Pct = totalMoney > 0 ? Math.round((top5Sum / totalMoney) * 100) : 0;
+      const top5Pct = fmtPct(top5Sum, totalMoney);
 
       plainTextReport = [
         `REPORTE EJECUTIVO - COST AVOIDANCE CP (MXRC03)`,
@@ -1121,18 +1188,21 @@
         `Fecha de emisión: ${new Date().toLocaleDateString('es-MX')} ${new Date().toLocaleTimeString('es-MX')}`,
         `--------------------------------------------------`,
         `1. RESUMEN DE IMPACTO`,
-        `• Total de Hallazgos: ${fmtNum(totalCount)} incidencias`,
-        `• Impacto Económico Total: ${fmtMoney(totalMoney)} (Promedio: ${fmtMoney(avgMoney)}/caso)`,
-        `• Distribución: ${pctReactivo}% Reactivo (${fmtNum(reactivos.length)} casos / ${fmtMoney(moneyReactivo)}) vs ${100 - pctReactivo}% Preventivo (${fmtNum(preventivos.length)} casos / ${fmtMoney(moneyPreventivo)})`,
+        `• Impacto Económico Total: ${fmtMoney(totalMoney)} (100% | ${fmtNum(totalCount)} casos | Promedio: ${fmtMoney(avgMoney)}/caso)`,
+        `• Reactivo: ${fmtMoney(moneyReactivo)} (${pctReactivoMoney} del monto | ${fmtNum(reactivos.length)} casos)`,
+        `• Preventivo: ${fmtMoney(moneyPreventivo)} (${pctPreventivoMoney} del monto | ${fmtNum(preventivos.length)} casos)`,
         ``,
-        `2. PRINCIPALES FOCOS DE ATENCIÓN`,
-        `• Proceso Crítico: ${topProcesos[0]?.[0] || "N/A"} (${fmtMoney(topProcesos[0]?.[1] || 0)})`,
-        `• Incidencia Principal: ${topIncidencias[0]?.[0] || "N/A"} (${fmtMoney(topIncidencias[0]?.[1] || 0)})`,
-        `• Turno con Mayor Impacto: ${topTurnos[0]?.[0] || "N/A"} (${fmtMoney(topTurnos[0]?.[1] || 0)})`,
-        `• Destino Crítico: ${topDestinos[0]?.[0] || "N/A"} (${fmtMoney(topDestinos[0]?.[1] || 0)})`,
+        `2. PRINCIPALES FOCOS DE ATENCIÓN (POR IMPACTO)`,
+        `• Proceso Crítico: ${topProcesos[0]?.[0] || "N/A"} — ${fmtMoney(topProcesos[0]?.[1].sum || 0)} (${fmtPct(topProcesos[0]?.[1].sum || 0, totalMoney)} | ${fmtNum(topProcesos[0]?.[1].count || 0)} casos)`,
+        `• Incidencia Principal: ${topIncidencias[0]?.[0] || "N/A"} — ${fmtMoney(topIncidencias[0]?.[1].sum || 0)} (${fmtPct(topIncidencias[0]?.[1].sum || 0, totalMoney)} | ${fmtNum(topIncidencias[0]?.[1].count || 0)} casos)`,
+        `• Turno con Mayor Impacto: ${topTurnos[0]?.[0] || "N/A"} — ${fmtMoney(topTurnos[0]?.[1].sum || 0)} (${fmtPct(topTurnos[0]?.[1].sum || 0, totalMoney)} | ${fmtNum(topTurnos[0]?.[1].count || 0)} casos)`,
+        `• Destino Crítico: ${topDestinos[0]?.[0] || "N/A"} — ${fmtMoney(topDestinos[0]?.[1].sum || 0)} (${fmtPct(topDestinos[0]?.[1].sum || 0, totalMoney)} | ${fmtNum(topDestinos[0]?.[1].count || 0)} casos)`,
         ``,
-        `3. TOP 5 CASOS MÁS RELEVANTES (Concentran el ${top5Pct}% del monto filtrado)`,
-        ...topCases.map((c, i) => `${i + 1}. [${c[COL.SEMANA]} | ${c[COL.FECHA]}] ${c[COL.INCIDENCIA]} - ${isValidValue(c[COL.MU_HU]) ? c[COL.MU_HU] : "Sin MU"} (${fmtMoney(getRowAmount(c))}) | Proceso: ${c[COL.PROCESO]} | Destino: ${isValidValue(c[COL.DESTINO]) ? c[COL.DESTINO] : "-"} | TL: ${isValidValue(c[COL.TL]) ? c[COL.TL] : "-"}\n   Hallazgo: ${isValidValue(c[COL.DESCRIPCION]) ? c[COL.DESCRIPCION] : "Sin descripción"}`)
+        `3. TOP 5 CASOS MÁS RELEVANTES (Concentran el ${top5Pct} del monto filtrado)`,
+        ...topCases.map((c, i) => {
+          const amt = getRowAmount(c);
+          return `${i + 1}. [${c[COL.SEMANA]} | ${c[COL.FECHA]}] ${c[COL.INCIDENCIA]} - ${isValidValue(c[COL.MU_HU]) ? c[COL.MU_HU] : "Sin MU"} — ${fmtMoney(amt)} (${fmtPct(amt, totalMoney)}) | Proceso: ${c[COL.PROCESO]} | Destino: ${isValidValue(c[COL.DESTINO]) ? c[COL.DESTINO] : "-"} | TL: ${isValidValue(c[COL.TL]) ? c[COL.TL] : "-"}\n   Hallazgo: ${isValidValue(c[COL.DESCRIPCION]) ? c[COL.DESCRIPCION] : "Sin descripción"}`;
+        })
       ].join("\n");
 
       document.getElementById("repSubtitle").innerText = `Emitido el ${new Date().toLocaleDateString('es-MX')} • Moneda: ${currentCurrency}`;
@@ -1147,10 +1217,10 @@
         </div>
 
         <div class="space-y-2">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 border-b pb-1.5">1. Resumen Ejecutivo de Operación</h3>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 border-b pb-1.5">1. Resumen Ejecutivo de Impacto</h3>
           <p class="text-sm text-slate-700 leading-relaxed">
-            Para el corte seleccionado se registraron <strong class="text-slate-900">${fmtNum(totalCount)} incidencias</strong> que representan un impacto económico total de <strong class="text-rose-600">${fmtMoney(totalMoney)}</strong> (ticket promedio de <strong>${fmtMoney(avgMoney)}</strong> por evento). 
-            Del total de hallazgos, el <strong>${pctReactivo}% corresponde a eventos Reactivos</strong> (${fmtNum(reactivos.length)} casos por ${fmtMoney(moneyReactivo)}) y el <strong>${100 - pctReactivo}% a detecciones Preventivas</strong> (${fmtNum(preventivos.length)} casos por ${fmtMoney(moneyPreventivo)}).
+            Para el corte seleccionado se generó un impacto económico total de <strong class="text-rose-600">${fmtMoney(totalMoney)}</strong> distribuidos en <strong class="text-slate-900">${fmtNum(totalCount)} incidencias</strong> (ticket promedio de <strong>${fmtMoney(avgMoney)}</strong> por evento). 
+            Por clasificación de impacto, el <strong>${pctReactivoMoney} (${fmtMoney(moneyReactivo)} en ${fmtNum(reactivos.length)} casos)</strong> corresponde a eventos Reactivos, mientras que el <strong>${pctPreventivoMoney} (${fmtMoney(moneyPreventivo)} en ${fmtNum(preventivos.length)} casos)</strong> corresponde a detecciones Preventivas.
           </p>
         </div>
 
@@ -1158,45 +1228,55 @@
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Proceso #1</span>
             <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topProcesos[0]?.[0] || "-"}</span>
-            <span class="text-xs font-semibold text-blue-600">${fmtMoney(topProcesos[0]?.[1] || 0)}</span>
+            <span class="text-xs font-bold text-blue-600 block">${fmtMoney(topProcesos[0]?.[1].sum || 0)} (${fmtPct(topProcesos[0]?.[1].sum || 0, totalMoney)})</span>
+            <span class="text-[11px] text-slate-500">${fmtNum(topProcesos[0]?.[1].count || 0)} casos</span>
           </div>
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Incidencia #1</span>
             <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topIncidencias[0]?.[0] || "-"}</span>
-            <span class="text-xs font-semibold text-rose-600">${fmtMoney(topIncidencias[0]?.[1] || 0)}</span>
+            <span class="text-xs font-bold text-rose-600 block">${fmtMoney(topIncidencias[0]?.[1].sum || 0)} (${fmtPct(topIncidencias[0]?.[1].sum || 0, totalMoney)})</span>
+            <span class="text-[11px] text-slate-500">${fmtNum(topIncidencias[0]?.[1].count || 0)} casos</span>
           </div>
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Turno Crítico</span>
             <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topTurnos[0]?.[0] || "-"}</span>
-            <span class="text-xs font-semibold text-amber-600">${fmtMoney(topTurnos[0]?.[1] || 0)}</span>
+            <span class="text-xs font-bold text-amber-600 block">${fmtMoney(topTurnos[0]?.[1].sum || 0)} (${fmtPct(topTurnos[0]?.[1].sum || 0, totalMoney)})</span>
+            <span class="text-[11px] text-slate-500">${fmtNum(topTurnos[0]?.[1].count || 0)} casos</span>
           </div>
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
             <span class="text-[10px] font-bold text-slate-400 uppercase block">Destino Crítico</span>
             <span class="text-sm font-bold text-slate-900 block truncate mt-0.5">${topDestinos[0]?.[0] || "-"}</span>
-            <span class="text-xs font-semibold text-emerald-600">${fmtMoney(topDestinos[0]?.[1] || 0)}</span>
+            <span class="text-xs font-bold text-emerald-600 block">${fmtMoney(topDestinos[0]?.[1].sum || 0)} (${fmtPct(topDestinos[0]?.[1].sum || 0, totalMoney)})</span>
+            <span class="text-[11px] text-slate-500">${fmtNum(topDestinos[0]?.[1].count || 0)} casos</span>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div class="border border-slate-200 rounded-xl p-4">
-            <h4 class="font-bold text-slate-800 uppercase mb-2.5">Top 3 Procesos Vulnerados</h4>
+            <h4 class="font-bold text-slate-800 uppercase mb-2.5">Top 3 Procesos Vulnerados (Impacto y %)</h4>
             <div class="space-y-2">
-              ${topProcesos.length > 0 ? topProcesos.map(([name, val]) => `
+              ${topProcesos.length > 0 ? topProcesos.map(([name, m]) => `
                 <div class="flex justify-between items-center border-b border-slate-100 pb-1">
-                  <span class="font-medium text-slate-700">${name}</span>
-                  <span class="font-bold text-slate-900">${fmtMoney(val)} <span class="text-slate-400 font-normal">(${totalMoney > 0 ? Math.round((val/totalMoney)*100) : 0}%)</span></span>
+                  <div>
+                    <span class="font-medium text-slate-700 block">${name}</span>
+                    <span class="text-[10px] text-slate-400">${fmtNum(m.count)} casos</span>
+                  </div>
+                  <span class="font-bold text-slate-900">${fmtMoney(m.sum)} <span class="text-blue-600 font-semibold">(${fmtPct(m.sum, totalMoney)})</span></span>
                 </div>
               `).join("") : `<span class="text-slate-400">Sin procesos asignados</span>`}
             </div>
           </div>
 
           <div class="border border-slate-200 rounded-xl p-4">
-            <h4 class="font-bold text-slate-800 uppercase mb-2.5">Top 3 TL Ofensores</h4>
+            <h4 class="font-bold text-slate-800 uppercase mb-2.5">Top 3 TL Ofensores (Impacto y %)</h4>
             <div class="space-y-2">
-              ${topTLs.length > 0 ? topTLs.map(([name, val]) => `
+              ${topTLs.length > 0 ? topTLs.map(([name, m]) => `
                 <div class="flex justify-between items-center border-b border-slate-100 pb-1">
-                  <span class="font-medium text-slate-700 truncate max-w-[200px]">${name}</span>
-                  <span class="font-bold text-slate-900">${fmtMoney(val)}</span>
+                  <div class="min-w-0 pr-2">
+                    <span class="font-medium text-slate-700 block truncate max-w-[180px]">${name}</span>
+                    <span class="text-[10px] text-slate-400">${fmtNum(m.count)} casos</span>
+                  </div>
+                  <span class="font-bold text-slate-900 shrink-0">${fmtMoney(m.sum)} <span class="text-rose-600 font-semibold">(${fmtPct(m.sum, totalMoney)})</span></span>
                 </div>
               `).join("") : `<span class="text-slate-400">Sin TL asignado en este corte</span>`}
             </div>
@@ -1206,41 +1286,48 @@
         <div class="space-y-3">
           <div class="flex items-center justify-between border-b pb-1.5">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">2. Casos Más Relevantes (Top ${topCases.length} por Impacto)</h3>
-            <span class="text-[11px] font-semibold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">Concentran el ${top5Pct}% del impacto total (${fmtMoney(top5Sum)})</span>
+            <span class="text-[11px] font-semibold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">Concentran el ${top5Pct} del impacto total (${fmtMoney(top5Sum)})</span>
           </div>
 
           <div class="space-y-3">
-            ${topCases.map((c, idx) => `
-              <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-sm">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-full bg-slate-900 text-[#ffe600] font-bold text-xs flex items-center justify-center">${idx + 1}</span>
-                    <span class="font-bold text-sm text-slate-900">${c[COL.INCIDENCIA] || "Incidencia"}</span>
-                    <span class="font-mono text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">${isValidValue(c[COL.MU_HU]) ? c[COL.MU_HU] : "Sin MU/HU"}</span>
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${String(c[COL.CLASIFICACION]).toUpperCase() === 'REACTIVO' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${c[COL.CLASIFICACION] || "-"}</span>
+            ${topCases.map((c, idx) => {
+              const amt = getRowAmount(c);
+              const pct = fmtPct(amt, totalMoney);
+              return `
+                <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-full bg-slate-900 text-[#ffe600] font-bold text-xs flex items-center justify-center">${idx + 1}</span>
+                      <span class="font-bold text-sm text-slate-900">${c[COL.INCIDENCIA] || "Incidencia"}</span>
+                      <span class="font-mono text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">${isValidValue(c[COL.MU_HU]) ? c[COL.MU_HU] : "Sin MU/HU"}</span>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${String(c[COL.CLASIFICACION]).toUpperCase() === 'REACTIVO' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${c[COL.CLASIFICACION] || "-"}</span>
+                    </div>
+                    <div class="text-right">
+                      <span class="text-base font-extrabold text-rose-600">${fmtMoney(amt)}</span>
+                      <span class="text-xs font-bold text-slate-500 ml-1">(${pct})</span>
+                    </div>
                   </div>
-                  <span class="text-base font-extrabold text-rose-600">${fmtMoney(getRowAmount(c))}</span>
-                </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-500 mb-2 bg-slate-50 p-2 rounded-lg">
-                  <div><strong>Fecha:</strong> ${c[COL.FECHA] || "-"} (${c[COL.SEMANA] || "-"})</div>
-                  <div><strong>Proceso:</strong> ${isValidValue(c[COL.PROCESO]) ? c[COL.PROCESO] : "-"}</div>
-                  <div><strong>Destino:</strong> ${isValidValue(c[COL.DESTINO]) ? c[COL.DESTINO] : "-"}</div>
-                  <div><strong>Turno:</strong> ${isValidValue(c[COL.TURNO]) ? c[COL.TURNO] : "-"}</div>
-                  <div class="col-span-2"><strong>Responsable:</strong> ${isValidValue(c[COL.RESPONSABLE]) ? c[COL.RESPONSABLE] : "-"}</div>
-                  <div class="col-span-2"><strong>TL:</strong> ${isValidValue(c[COL.TL]) ? c[COL.TL] : "-"}</div>
-                </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-500 mb-2 bg-slate-50 p-2 rounded-lg">
+                    <div><strong>Fecha:</strong> ${c[COL.FECHA] || "-"} (${c[COL.SEMANA] || "-"})</div>
+                    <div><strong>Proceso:</strong> ${isValidValue(c[COL.PROCESO]) ? c[COL.PROCESO] : "-"}</div>
+                    <div><strong>Destino:</strong> ${isValidValue(c[COL.DESTINO]) ? c[COL.DESTINO] : "-"}</div>
+                    <div><strong>Turno:</strong> ${isValidValue(c[COL.TURNO]) ? c[COL.TURNO] : "-"}</div>
+                    <div class="col-span-2"><strong>Responsable:</strong> ${isValidValue(c[COL.RESPONSABLE]) ? c[COL.RESPONSABLE] : "-"}</div>
+                    <div class="col-span-2"><strong>TL:</strong> ${isValidValue(c[COL.TL]) ? c[COL.TL] : "-"}</div>
+                  </div>
 
-                <p class="text-xs text-slate-700 leading-relaxed">
-                  <strong class="text-slate-900">Hallazgo:</strong> ${isValidValue(c[COL.DESCRIPCION]) ? c[COL.DESCRIPCION] : "Sin descripción detallada."}
-                </p>
-                ${isValidValue(c[COL.ACCIONABLES]) ? `
-                  <p class="text-xs text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded mt-2">
-                    <strong>Accionable:</strong> ${c[COL.ACCIONABLES]}
+                  <p class="text-xs text-slate-700 leading-relaxed">
+                    <strong class="text-slate-900">Hallazgo:</strong> ${isValidValue(c[COL.DESCRIPCION]) ? c[COL.DESCRIPCION] : "Sin descripción detallada."}
                   </p>
-                ` : ""}
-              </div>
-            `).join("")}
+                  ${isValidValue(c[COL.ACCIONABLES]) ? `
+                    <p class="text-xs text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded mt-2">
+                      <strong>Accionable:</strong> ${c[COL.ACCIONABLES]}
+                    </p>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
           </div>
         </div>
       `;
@@ -1341,31 +1428,6 @@
     function closeModal() {
       document.getElementById("detailModal").classList.add("hidden");
       document.getElementById("detailModal").classList.remove("flex");
-    }
-
-    // =========================================================================
-    // AGRUPACIONES LIMPIAS (IGNORAN REGISTROS SIN DATO PARA EVITAR DUDAS)
-    // =========================================================================
-    function groupByCount(arr, key) {
-      const map = {};
-      arr.forEach(item => {
-        const rawVal = item[key];
-        if (!isValidValue(rawVal)) return; // Omitir registros sin dato
-        const k = String(rawVal).trim();
-        map[k] = (map[k] || 0) + 1;
-      });
-      return Object.entries(map).sort((a, b) => b[1] - a[1]);
-    }
-
-    function groupBySum(arr, key) {
-      const map = {};
-      arr.forEach(item => {
-        const rawVal = item[key];
-        if (!isValidValue(rawVal)) return; // Omitir registros sin dato
-        const k = String(rawVal).trim();
-        map[k] = (map[k] || 0) + getRowAmount(item);
-      });
-      return Object.entries(map).sort((a, b) => b[1] - a[1]);
     }
 
     fetchData();
