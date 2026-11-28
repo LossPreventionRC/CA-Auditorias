@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control Tower | Incidencias Detectadas LP - MXRC03</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+    .meli-header { background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%); border-bottom: 3px solid #ffe600; }
+    .card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    /* Scrollbar limpio para tablas */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- HEADER CORPORATIVO -->
+  <header class="meli-header text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-[#ffe600] text-slate-900 font-bold px-2.5 py-1 rounded-md text-sm tracking-tight flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i> MXRC03
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+            Incidencias Detectadas LP <span class="text-[#ffe600] font-normal hidden sm:inline">| Loss Prevention & Auditorías</span>
+          </h1>
+          <p id="lastUpdateText" class="text-[11px] text-slate-400">Conectando con BD General...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="resetFilters()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 flex items-center gap-1.5 transition">
+          <i data-lucide="filter-x" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Limpiar Filtros</span>
+        </button>
+        <button id="btnRefresh" onclick="fetchData(true)" class="text-xs bg-[#ffe600] hover:bg-yellow-400 text-slate-900 font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow transition">
+          <i data-lucide="refresh-cw" id="refreshIcon" class="w-3.5 h-3.5"></i>
+          <span>Actualizar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- BARRA DE FILTROS EJECUTIVOS -->
+    <section class="card p-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Semana</label>
+          <select id="filterSemana" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 font-medium">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Proceso Vulnerado</label>
+          <select id="filterProceso" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 font-medium">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Tipo Incidencia</label>
+          <select id="filterIncidencia" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 font-medium">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Turno Responsable</label>
+          <select id="filterTurno" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 font-medium">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Destino</label>
+          <select id="filterDestino" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 font-medium">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Clasificación</label>
+          <select id="filterClasificacion" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 font-medium">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">TL Ofensor</label>
+          <select id="filterTL" onchange="applyFilters()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-500 font-medium">
+            <option value="">Todos</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPIS PRINCIPALES (TARJETAS DE ALTO IMPACTO) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-5 border-l-4 border-l-blue-600 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Incidencias</p>
+          <h2 id="kpiCount" class="text-3xl font-bold text-slate-900 mt-1">0</h2>
+          <p id="kpiCountSub" class="text-xs text-slate-400 mt-1">Registros filtrados</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="card p-5 border-l-4 border-l-rose-600 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Impacto Económico</p>
+          <h2 id="kpiUsd" class="text-3xl font-bold text-slate-900 mt-1">$0</h2>
+          <p id="kpiAvgUsd" class="text-xs text-slate-400 mt-1">Promedio: $0 / caso</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+          <i data-lucide="dollar-sign" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="card p-5 border-l-4 border-l-amber-500 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Hallazgos Reactivos</p>
+          <h2 id="kpiReactivo" class="text-3xl font-bold text-slate-900 mt-1">0%</h2>
+          <p id="kpiReactivoSub" class="text-xs text-slate-400 mt-1">0 Reactivos / 0 Preventivos</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+          <i data-lucide="activity" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="card p-5 border-l-4 border-l-emerald-600 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Principal Ofensor</p>
+          <h2 id="kpiTopProceso" class="text-xl font-bold text-slate-900 mt-1 truncate max-w-[180px]">-</h2>
+          <p id="kpiTopProcesoSub" class="text-xs text-slate-400 mt-1">$0 en impacto</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <i data-lucide="layers" class="w-6 h-6"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILA 1 DE GRÁFICAS: TENDENCIA SEMANAL Y DISTRIBUCIÓN POR INCIDENCIA -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="card p-5 lg:col-span-2">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Tendencia Semanal por Proceso Vulnerado (USD)</h3>
+            <p class="text-xs text-slate-400">Evolución histórica ordenada cronológicamente</p>
+          </div>
+        </div>
+        <div class="h-72">
+          <canvas id="chartWeekly"></canvas>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <div class="mb-4">
+          <h3 class="text-sm font-bold text-slate-800">Desglose por Tipo de Incidencia</h3>
+          <p class="text-xs text-slate-400">Participación por cantidad de eventos</p>
+        </div>
+        <div class="h-72">
+          <canvas id="chartIncidencia"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILA 2 DE GRÁFICAS: DESTINOS Y TURNOS -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="card p-5 lg:col-span-2">
+        <div class="mb-4">
+          <h3 class="text-sm font-bold text-slate-800">Top 10 Destinos con Mayor Impacto (USD)</h3>
+          <p class="text-xs text-slate-400">Rutas o estaciones críticas</p>
+        </div>
+        <div class="h-64">
+          <canvas id="chartDestinos"></canvas>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <div class="mb-4">
+          <h3 class="text-sm font-bold text-slate-800">Incidencias por Turno Ofensor</h3>
+          <p class="text-xs text-slate-400">Distribución operativa por turno</p>
+        </div>
+        <div class="h-64">
+          <canvas id="chartTurnos"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILA 3 DE GRÁFICAS: RANKING DE LÍDERES (TL) Y REPS OFENSORES -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card p-5">
+        <div class="mb-4">
+          <h3 class="text-sm font-bold text-slate-800">Top 10 TL Ofensores (Impacto USD)</h3>
+          <p class="text-xs text-slate-400">Team Leaders con mayor monto asociado</p>
+        </div>
+        <div class="h-72">
+          <canvas id="chartTL"></canvas>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <div class="mb-4">
+          <h3 class="text-sm font-bold text-slate-800">Top 10 Reps / Responsables Ofensores</h3>
+          <p class="text-xs text-slate-400">Colaboradores con mayor recurrencia o impacto</p>
+        </div>
+        <div class="h-72">
+          <canvas id="chartReps"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLA DE DETALLE OPERATIVO -->
+    <section class="card overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800">Detalle de Casos para Revisión en Sesión</h3>
+          <p class="text-xs text-slate-400">Ordenado por mayor impacto económico (USD)</p>
+        </div>
+        <div class="relative w-full sm:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+          <input type="text" id="searchTable" onkeyup="renderTable()" placeholder="Buscar MU/HU, Destino, TL..." class="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500">
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[500px]">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-900 text-white text-[11px] uppercase sticky top-0 z-10">
+            <tr>
+              <th class="py-3 px-4 font-semibold">Semana / Fecha</th>
+              <th class="py-3 px-4 font-semibold">Proceso</th>
+              <th class="py-3 px-4 font-semibold">MU / HU</th>
+              <th class="py-3 px-4 font-semibold">Destino</th>
+              <th class="py-3 px-4 font-semibold">Incidencia</th>
+              <th class="py-3 px-4 font-semibold">Turno</th>
+              <th class="py-3 px-4 font-semibold">Responsable / TL</th>
+              <th class="py-3 px-4 font-semibold text-right">Impacto USD</th>
+              <th class="py-3 px-4 font-semibold text-center">Detalle</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100 text-xs">
+            <!-- Filas dinámicas -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL PARA VER DESCRIPCIÓN COMPLETA EN SESIÓN -->
+  <div id="detailModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h4 id="modalTitle" class="font-bold text-slate-800 text-base">Detalle de Hallazgo</h4>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="modalContent" class="text-sm text-slate-600 space-y-2 leading-relaxed"></div>
+      <div class="pt-3 border-t flex justify-end">
+        <button onclick="closeModal()" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN: Pega aquí la URL de tu Cloudflare Worker
+    // =========================================================================
+    const API_URL = "https://ca-lp.abraham-velazquezvelazquez.workers.dev/"; 
+
+    let rawData = [];
+    let filteredData = [];
+    let charts = {};
+
+    // Inicializar iconos
+    lucide.createIcons();
+
+    // Formateadores
+    const fmtUSD = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val || 0);
+    const fmtNum = (val) => new Intl.NumberFormat('es-MX').format(val || 0);
+
+    // Convertir string de moneda o número a float limpio
+    function parseUSD(val) {
+      if (typeof val === 'number') return val;
+      if (!val) return 0;
+      const clean = String(val).replace(/[^0-9.-]+/g, "");
+      return parseFloat(clean) || 0;
+    }
+
+    // Cargar datos desde Cloudflare Worker
+    async function fetchData(forceRefresh = false) {
+      const icon = document.getElementById("refreshIcon");
+      icon.classList.add("animate-spin");
+
+      try {
+        // Si aún no configuras la URL del Worker, carga datos de muestra para previsualizar
+        if (API_URL.includes("TU-WORKER")) {
+          console.warn("Usando datos de muestra. Configura API_URL con tu Cloudflare Worker.");
+          rawData = getMockData();
+          document.getElementById("lastUpdateText").innerText = "Modo Vista Previa (Configura API_URL para datos reales)";
+        } else {
+          const endpoint = forceRefresh ? `${API_URL}?refresh=true` : API_URL;
+          const res = await fetch(endpoint);
+          const json = await res.json();
+          if (json.error) throw new Error(json.error);
+          
+          rawData = json.data;
+          const date = new Date(json.updatedAt);
+          document.getElementById("lastUpdateText").innerText = `Última actualización: ${date.toLocaleTimeString('es-MX')} (${fmtNum(json.total)} registros)`;
+        }
+
+        populateFilters();
+        applyFilters();
+      } catch (err) {
+        alert("Error al cargar datos: " + err.message);
+      } finally {
+        icon.classList.remove("animate-spin");
+      }
+    }
+
+    // Llenar selectores dinámicamente
+    function populateFilters() {
+      const getUnique = (key) => [...new Set(rawData.map(d => d[key]).filter(v => v && v !== "NA" && v !== "null"))].sort();
+
+      fillSelect("filterSemana", getUnique("Semana"));
+      fillSelect("filterProceso", getUnique("Proceso Vulnerado"));
+      fillSelect("filterIncidencia", getUnique("Incidencia"));
+      fillSelect("filterTurno", getUnique("Turno responsable"));
+      fillSelect("filterDestino", getUnique("Destino"));
+      fillSelect("filterClasificacion", getUnique("Clasificación"));
+      fillSelect("filterTL", getUnique("TL"));
+    }
+
+    function fillSelect(id, items) {
+      const sel = document.getElementById(id);
+      const current = sel.value;
+      sel.innerHTML = `<option value="">Todos</option>` + items.map(i => `<option value="${i}">${i}</option>`).join("");
+      sel.value = current;
+    }
+
+    function resetFilters() {
+      ["filterSemana", "filterProceso", "filterIncidencia", "filterTurno", "filterDestino", "filterClasificacion", "filterTL"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("searchTable").value = "";
+      applyFilters();
+    }
+
+    // Aplicar filtros y actualizar todo el tablero
+    function applyFilters() {
+      const fSemana = document.getElementById("filterSemana").value;
+      const fProceso = document.getElementById("filterProceso").value;
+      const fIncidencia = document.getElementById("filterIncidencia").value;
+      const fTurno = document.getElementById("filterTurno").value;
+      const fDestino = document.getElementById("filterDestino").value;
+      const fClasif = document.getElementById("filterClasificacion").value;
+      const fTL = document.getElementById("filterTL").value;
+
+      filteredData = rawData.filter(d => {
+        return (!fSemana || d["Semana"] === fSemana) &&
+               (!fProceso || d["Proceso Vulnerado"] === fProceso) &&
+               (!fIncidencia || d["Incidencia"] === fIncidencia) &&
+               (!fTurno || d["Turno responsable"] === fTurno) &&
+               (!fDestino || d["Destino"] === fDestino) &&
+               (!fClasif || d["Clasificación"] === fClasif) &&
+               (!fTL || d["TL"] === fTL);
+      });
+
+      updateKPIs();
+      updateCharts();
+      renderTable();
+    }
+
+    // Actualizar tarjetas KPI
+    function updateKPIs() {
+      const count = filteredData.length;
+      const totalUsd = filteredData.reduce((acc, d) => acc + parseUSD(d["USD"]), 0);
+      const avgUsd = count > 0 ? totalUsd / count : 0;
+
+      const reactivos = filteredData.filter(d => String(d["Clasificación"]).toUpperCase() === "REACTIVO").length;
+      const preventivos = filteredData.filter(d => String(d["Clasificación"]).toUpperCase() === "PREVENTIVO").length;
+      const pctReactivo = count > 0 ? Math.round((reactivos / count) * 100) : 0;
+
+      // Proceso con mayor impacto
+      const procMap = {};
+      filteredData.forEach(d => {
+        const p = d["Proceso Vulnerado"] || "Sin definir";
+        procMap[p] = (procMap[p] || 0) + parseUSD(d["USD"]);
+      });
+      const topProc = Object.entries(procMap).sort((a, b) => b[1] - a[1])[0] || ["N/A", 0];
+
+      document.getElementById("kpiCount").innerText = fmtNum(count);
+      document.getElementById("kpiUsd").innerText = fmtUSD(totalUsd);
+      document.getElementById("kpiAvgUsd").innerText = `Promedio: ${fmtUSD(avgUsd)} / caso`;
+      document.getElementById("kpiReactivo").innerText = `${pctReactivo}%`;
+      document.getElementById("kpiReactivoSub").innerText = `${fmtNum(reactivos)} Reactivos / ${fmtNum(preventivos)} Preventivos`;
+      document.getElementById("kpiTopProceso").innerText = topProc[0];
+      document.getElementById("kpiTopProcesoSub").innerText = `${fmtUSD(topProc[1])} en impacto`;
+    }
+
+    // Renderizar Gráficas con Chart.js
+    function updateCharts() {
+      const palette = ["#2563eb", "#f97316", "#8b5cf6", "#10b981", "#06b6d4", "#eab308", "#ec4899", "#64748b"];
+
+      // 1. Tendencia Semanal Apilada por Proceso (Ordenada cronológicamente W1, W2... W10)
+      const weeks = [...new Set(filteredData.map(d => d["Semana"]).filter(Boolean))].sort((a, b) => {
+        const numA = parseInt(a.replace(/\D/g, "")) || 0;
+        const numB = parseInt(b.replace(/\D/g, "")) || 0;
+        return numA - numB;
+      });
+      const procesos = [...new Set(filteredData.map(d => d["Proceso Vulnerado"]).filter(Boolean))];
+
+      const weeklyDatasets = procesos.map((proc, idx) => ({
+        label: proc,
+        data: weeks.map(w => filteredData
+          .filter(d => d["Semana"] === w && d["Proceso Vulnerado"] === proc)
+          .reduce((sum, d) => sum + parseUSD(d["USD"]), 0)
+        ),
+        backgroundColor: palette[idx % palette.length],
+        borderRadius: 3
+      }));
+
+      renderChart("chartWeekly", "bar", weeks, weeklyDatasets, {
+        scales: { x: { stacked: true }, y: { stacked: true } }
+      });
+
+      // 2. Tipo de Incidencia (Dona limpia)
+      const incGroup = groupByCount(filteredData, "Incidencia").slice(0, 8);
+      renderChart("chartIncidencia", "doughnut", incGroup.map(i => i[0]), [{
+        data: incGroup.map(i => i[1]),
+        backgroundColor: palette,
+        borderWidth: 2
+      }], { plugins: { legend: { position: 'right' } } });
+
+      // 3. Top Destinos (USD)
+      const destGroup = groupBySum(filteredData, "Destino", "USD").slice(0, 10);
+      renderChart("chartDestinos", "bar", destGroup.map(i => i[0]), [{
+        label: "Impacto USD",
+        data: destGroup.map(i => i[1]),
+        backgroundColor: "#2563eb",
+        borderRadius: 6
+      }]);
+
+      // 4. Turno Ofensor
+      const turnoGroup = groupByCount(filteredData, "Turno responsable");
+      renderChart("chartTurnos", "bar", turnoGroup.map(i => i[0]), [{
+        label: "Incidencias",
+        data: turnoGroup.map(i => i[1]),
+        backgroundColor: ["#f59e0b", "#3b82f6", "#8b5cf6", "#10b981", "#06b6d4"],
+        borderRadius: 6
+      }], { indexAxis: 'y' });
+
+      // 5. Top TL Ofensores (Barras horizontales limpias en lugar de embudo)
+      const tlGroup = groupBySum(filteredData, "TL", "USD").filter(i => i[0] !== "NA" && i[0] !== "null").slice(0, 10);
+      renderChart("chartTL", "bar", tlGroup.map(i => i[0]), [{
+        label: "Impacto USD",
+        data: tlGroup.map(i => i[1]),
+        backgroundColor: "#0f172a",
+        borderRadius: 4
+      }], { indexAxis: 'y' });
+
+      // 6. Top Reps Ofensores
+      const repGroup = groupBySum(filteredData, "Responsable", "USD").filter(i => i[0] !== "NA" && i[0] !== "null").slice(0, 10);
+      renderChart("chartReps", "bar", repGroup.map(i => i[0]), [{
+        label: "Impacto USD",
+        data: repGroup.map(i => i[1]),
+        backgroundColor: "#e11d48",
+        borderRadius: 4
+      }], { indexAxis: 'y' });
+    }
+
+    function renderChart(canvasId, type, labels, datasets, extraOptions = {}) {
+      if (charts[canvasId]) charts[canvasId].destroy();
+      const ctx = document.getElementById(canvasId).getContext("2d");
+      charts[canvasId] = new Chart(ctx, {
+        type,
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: type === 'doughnut' || datasets.length > 1, labels: { boxWidth: 12, font: { size: 11 } } }
+          },
+          ...extraOptions
+        }
+      });
+    }
+
+    // Tabla de detalle
+    function renderTable() {
+      const search = document.getElementById("searchTable").value.toLowerCase();
+      const sorted = [...filteredData]
+        .filter(d => !search || JSON.stringify(d).toLowerCase().includes(search))
+        .sort((a, b) => parseUSD(b["USD"]) - parseUSD(a["USD"]))
+        .slice(0, 100); // Top 100 casos más críticos para agilidad
+
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = sorted.map((row, idx) => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-4 whitespace-nowrap">
+            <span class="font-semibold text-slate-800">${row["Semana"] || "-"}</span>
+            <div class="text-[11px] text-slate-400">${row["Fecha"] || ""}</div>
+          </td>
+          <td class="py-3 px-4 font-medium">${row["Proceso Vulnerado"] || "-"}</td>
+          <td class="py-3 px-4 font-mono text-[11px] text-blue-700 font-semibold">${row["MU/HU"] || "-"}</td>
+          <td class="py-3 px-4"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold">${row["Destino"] || "-"}</span></td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${getBadgeColor(row["Incidencia"])}">
+              ${row["Incidencia"] || "-"}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-slate-600">${row["Turno responsable"] || "-"}</td>
+          <td class="py-3 px-4">
+            <div class="font-medium text-slate-800 truncate max-w-[180px]">${row["Responsable"] || "NA"}</div>
+            <div class="text-[10px] text-slate-400 truncate max-w-[180px]">TL: ${row["TL"] || "NA"}</div>
+          </td>
+          <td class="py-3 px-4 text-right font-bold text-slate-900">${fmtUSD(parseUSD(row["USD"]))}</td>
+          <td class="py-3 px-4 text-center">
+            <button onclick='openModal(${JSON.stringify(row).replace(/'/g, "&#39;")})' class="text-blue-600 hover:text-blue-800 font-semibold underline text-[11px]">
+              Ver nota
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function getBadgeColor(inc) {
+      const val = String(inc).toUpperCase();
+      if (val.includes("LOST") || val.includes("FALTANTE")) return "bg-rose-100 text-rose-700";
+      if (val.includes("DESPACHADO")) return "bg-amber-100 text-amber-800";
+      if (val.includes("DAÑO")) return "bg-purple-100 text-purple-700";
+      return "bg-blue-100 text-blue-700";
+    }
+
+    function openModal(row) {
+      document.getElementById("modalTitle").innerText = `${row["Incidencia"]} | ${row["MU/HU"] || "Sin MU"} (${fmtUSD(parseUSD(row["USD"]))})`;
+      document.getElementById("modalContent").innerHTML = `
+        <p><strong>Título de Correo:</strong> ${row["Titulo de Correo"] || "N/A"}</p>
+        <p><strong>Auditor:</strong> ${row["Auditor"] || "N/A"} | <strong>Lugar:</strong> ${row["Lugar hallazgo"] || "N/A"}</p>
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 mt-2 text-slate-800">
+          ${row["Descripcion"] || "Sin descripción registrada."}
+        </div>
+      `;
+      document.getElementById("detailModal").classList.remove("hidden");
+      document.getElementById("detailModal").classList.add("flex");
+    }
+
+    function closeModal() {
+      document.getElementById("detailModal").classList.add("hidden");
+      document.getElementById("detailModal").classList.remove("flex");
+    }
+
+    // Helpers de agrupación
+    function groupByCount(arr, key) {
+      const map = {};
+      arr.forEach(item => {
+        const k = item[key] || "Sin dato";
+        map[k] = (map[k] || 0) + 1;
+      });
+      return Object.entries(map).sort((a, b) => b[1] - a[1]);
+    }
+
+    function groupBySum(arr, key, sumKey) {
+      const map = {};
+      arr.forEach(item => {
+        const k = item[key] || "Sin dato";
+        map[k] = (map[k] || 0) + parseUSD(item[sumKey]);
+      });
+      return Object.entries(map).sort((a, b) => b[1] - a[1]);
+    }
+
+    // Datos de ejemplo basados en tus capturas para vista previa inmediata
+    function getMockData() {
+      return [
+        { "Semana": "2026 W13", "Fecha": "23/3/2026", "Proceso Vulnerado": "Expedition", "MU/HU": "240886E+15", "Destino": "MXCD12", "Incidencia": "DESPACHADO", "Clasificación": "REACTIVO", "Turno responsable": "PRIMERO", "Responsable": "PERALES FLORES JOSE EMANUEL", "TL": "RODRIGUEZ MONTES LUIS ALBERTO", "USD": 60517.89, "Auditor": "CRUZ DIMAS RICARDO", "Titulo de Correo": "HU despachado 02/abril/2026", "Descripcion": "Se detecta el HU 2408862345869130 destino a MXCD12 despachado." },
+        { "Semana": "2026 W14", "Fecha": "2/4/2026", "Proceso Vulnerado": "P2M", "MU/HU": "MU-TT-NT-7F0-70E", "Destino": "MXCD05", "Incidencia": "LOST", "Clasificación": "REACTIVO", "Turno responsable": "TERCERO", "Responsable": "LARIOS IBARRA KEVIN NOE", "TL": "PONCE DE LEON ORTEGA ROBERTO", "USD": 28999.73, "Auditor": "CRUZ DIMAS RICARDO", "Titulo de Correo": "Pallet con el MU Perdido", "Descripcion": "Durante la auditoría en NTB se detecta un pallet con 19 piezas sin MU Físico." },
+        { "Semana": "2026 W15", "Fecha": "6/4/2026", "Proceso Vulnerado": "Armado de HU", "MU/HU": "2420135270007915", "Destino": "MXCD02", "Incidencia": "PALLET SIN HU", "Clasificación": "PREVENTIVO", "Turno responsable": "PRIMERO", "Responsable": "FRANCO PRIETO IRWING NATANAHEL", "TL": "QUIROZ PACHECO SAMANTHA DENISSE", "USD": 26985.71, "Auditor": "ARELLANO MERIDA MARGARITA", "Titulo de Correo": "Inconsistencias detectadas en HU", "Descripcion": "Se halla pallet sin remito en línea 1 cerrado con 21 MUs." },
+        { "Semana": "2026 W16", "Fecha": "14/4/2026", "Proceso Vulnerado": "Armado de HU", "MU/HU": "2430463900940161", "Destino": "MXCD09", "Incidencia": "DESPACHADO", "Clasificación": "REACTIVO", "Turno responsable": "MIXTO FDS", "Responsable": "SOUR ARIAS GLORIA", "TL": "RAMIREZ URZUA MARIA VIRIDIANA", "USD": 23029.96, "Auditor": "ROMERO FRAGOSO KATHIA", "Titulo de Correo": "MU Despachado | MXCD09", "Descripcion": "Manga pallet despachado en NTB." },
+        { "Semana": "2026 W16", "Fecha": "15/4/2026", "Proceso Vulnerado": "Recibo", "MU/HU": "MU-TT-RC-2EA-703", "Destino": "MXCD10", "Incidencia": "DAÑO", "Clasificación": "PREVENTIVO", "Turno responsable": "SEGUNDO", "Responsable": "ABAD BELLO JOSE ANGEL", "TL": "TZITZIHUA VAZQUEZ ADRIANA", "USD": 18450.00, "Auditor": "CRUZ DIMAS RICARDO", "Titulo de Correo": "Daño detectado en recibo", "Descripcion": "11 piezas dañadas en descarga FTL." }
+      ];
+    }
+
+    // Iniciar carga
+    fetchData();
+  </script>
+</body>
+</html>
