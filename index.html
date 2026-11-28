@@ -22,7 +22,6 @@
     .meli-header { background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%); border-bottom: 3px solid #ffe600; }
     .card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
     
-    /* Estilizado compacto para Multifiltros TomSelect */
     .ts-control {
       border-radius: 8px !important;
       border-color: #cbd5e1 !important;
@@ -65,7 +64,7 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Selector de Moneda (USD / MXN) -->
+        <!-- Selector de Moneda -->
         <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex text-xs font-semibold">
           <button id="btnUsd" onclick="setCurrency('USD')" class="px-2.5 py-1 rounded-md bg-[#ffe600] text-slate-900 transition">USD</button>
           <button id="btnMxn" onclick="setCurrency('MXN')" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition">MXN</button>
@@ -88,11 +87,12 @@
 
     <!-- PANEL DE MULTIFILTROS -->
     <section class="card p-4">
-      <div class="flex items-center justify-between mb-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2">
           <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-600"></i>
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Multifiltros Operativos (Selección múltiple)</h2>
-          <span id="activeFilterBadge" class="hidden bg-blue-100 text-blue-800 text-[11px] font-bold px-2 py-0.5 rounded-full">0 filtros activos</span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Multifiltros Operativos</h2>
+          <span class="text-[11px] text-slate-400 hidden sm:inline">• Haz clic en cualquier gráfica para filtrar</span>
+          <span id="activeFilterBadge" class="hidden bg-blue-100 text-blue-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">0 filtros activos</span>
         </div>
         <button onclick="toggleExtraFilters()" id="toggleFiltersBtn" class="text-xs text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1">
           <span>Mostrar más filtros (TL, Sup, Status...)</span>
@@ -100,7 +100,7 @@
         </button>
       </div>
 
-      <!-- Fila 1 de Multifiltros (Principales) -->
+      <!-- Fila 1 de Multifiltros -->
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Semana</label>
@@ -128,7 +128,7 @@
         </div>
       </div>
 
-      <!-- Fila 2 de Multifiltros (Secundarios / Liderazgo / Status) -->
+      <!-- Fila 2 de Multifiltros -->
       <div id="extraFiltersRow" class="hidden grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mt-3 pt-3 border-t border-slate-100">
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Status de incidencia</label>
@@ -207,9 +207,12 @@
     <!-- FILA 1 GRÁFICAS: TENDENCIA SEMANAL Y TIPO INCIDENCIA -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="card p-5 lg:col-span-2">
-        <div class="mb-4">
-          <h3 class="text-sm font-bold text-slate-800">Tendencia Semanal por Proceso Vulnerado</h3>
-          <p class="text-xs text-slate-400">Impacto económico acumulado ordenado por semana</p>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Tendencia Semanal por Proceso Vulnerado</h3>
+            <p class="text-xs text-slate-400">Clic en una barra para filtrar Semana + Proceso</p>
+          </div>
+          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
         </div>
         <div class="h-72">
           <canvas id="chartWeekly"></canvas>
@@ -217,9 +220,12 @@
       </div>
 
       <div class="card p-5">
-        <div class="mb-4">
-          <h3 class="text-sm font-bold text-slate-800">Distribución por Tipo de Incidencia</h3>
-          <p class="text-xs text-slate-400">Participación por número de eventos</p>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Distribución por Tipo de Incidencia</h3>
+            <p class="text-xs text-slate-400">Clic en un segmento para filtrar</p>
+          </div>
+          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
         </div>
         <div class="h-72">
           <canvas id="chartIncidencia"></canvas>
@@ -230,9 +236,12 @@
     <!-- FILA 2 GRÁFICAS: DESTINOS Y TURNO -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="card p-5 lg:col-span-2">
-        <div class="mb-4">
-          <h3 class="text-sm font-bold text-slate-800">Top 10 Destinos por Impacto Económico</h3>
-          <p class="text-xs text-slate-400">Estaciones / Rutas con mayor monto detectado</p>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Top 10 Destinos por Impacto Económico</h3>
+            <p class="text-xs text-slate-400">Clic en un destino para filtrar</p>
+          </div>
+          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
         </div>
         <div class="h-64">
           <canvas id="chartDestinos"></canvas>
@@ -240,9 +249,12 @@
       </div>
 
       <div class="card p-5">
-        <div class="mb-4">
-          <h3 class="text-sm font-bold text-slate-800">Incidencias por Turno Responsable</h3>
-          <p class="text-xs text-slate-400">Volumen de hallazgos por turno</p>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Incidencias por Turno Responsable</h3>
+            <p class="text-xs text-slate-400">Clic en un turno para filtrar</p>
+          </div>
+          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
         </div>
         <div class="h-64">
           <canvas id="chartTurnos"></canvas>
@@ -253,9 +265,12 @@
     <!-- FILA 3 GRÁFICAS: TL OFENSORES Y REPS OFENSORES -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="card p-5">
-        <div class="mb-4">
-          <h3 class="text-sm font-bold text-slate-800">Top 10 TL Ofensores (Impacto Económico)</h3>
-          <p class="text-xs text-slate-400">Team Leaders con mayor monto asociado</p>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Top 10 TL Ofensores (Impacto Económico)</h3>
+            <p class="text-xs text-slate-400">Clic en un TL para filtrar sus casos</p>
+          </div>
+          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
         </div>
         <div class="h-72">
           <canvas id="chartTL"></canvas>
@@ -263,9 +278,12 @@
       </div>
 
       <div class="card p-5">
-        <div class="mb-4">
-          <h3 class="text-sm font-bold text-slate-800">Top 10 Responsables / Reps Ofensores</h3>
-          <p class="text-xs text-slate-400">Colaboradores con mayor impacto económico</p>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Top 10 Responsables / Reps Ofensores</h3>
+            <p class="text-xs text-slate-400">Clic en un colaborador para filtrar sus casos</p>
+          </div>
+          <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-medium">Interactivo</span>
         </div>
         <div class="h-72">
           <canvas id="chartReps"></canvas>
@@ -273,28 +291,45 @@
       </div>
     </section>
 
-    <!-- TABLA DE DETALLE OPERATIVO -->
+    <!-- TABLA DE DETALLE OPERATIVO (100% DE DATOS) -->
     <section class="card overflow-hidden">
-      <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h3 class="text-sm font-bold text-slate-800">Detalle de Casos (Top 150 por Impacto)</h3>
-          <p class="text-xs text-slate-400">Haz clic en cualquier fila para ver accionables, correo y trazabilidad completa</p>
+          <h3 class="text-sm font-bold text-slate-800">Base Completa de Casos (<span id="tableTotalCount">0</span> registros)</h3>
+          <p class="text-xs text-slate-400">Haz clic en cualquier fila para ver trazabilidad completa, accionables y correo</p>
         </div>
-        <div class="relative w-full sm:w-80">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-          <input type="text" id="searchTable" onkeyup="renderTable()" placeholder="Buscar MU/HU, ID auditoria, Seller, LDAP..." class="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500">
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            <input type="text" id="searchTable" onkeyup="currentPage=1; renderTable()" placeholder="Buscar en cualquier columna..." class="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500">
+          </div>
+
+          <select id="pageSizeSelect" onchange="currentPage=1; renderTable()" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium">
+            <option value="50">Mostrar 50</option>
+            <option value="100">Mostrar 100</option>
+            <option value="250">Mostrar 250</option>
+            <option value="ALL">Mostrar Todos</option>
+          </select>
+
+          <button onclick="exportCSV()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Exportar CSV</span>
+          </button>
         </div>
       </div>
 
-      <div class="overflow-x-auto max-h-[520px]">
+      <div class="overflow-x-auto max-h-[580px]">
         <table class="w-full text-left border-collapse">
           <thead class="bg-slate-900 text-white text-[11px] uppercase sticky top-0 z-10">
             <tr>
               <th class="py-3 px-4 font-semibold">Semana / Fecha</th>
+              <th class="py-3 px-4 font-semibold">ID Aud.</th>
               <th class="py-3 px-4 font-semibold">Proceso</th>
               <th class="py-3 px-4 font-semibold">MU / HU</th>
               <th class="py-3 px-4 font-semibold">Destino</th>
               <th class="py-3 px-4 font-semibold">Incidencia</th>
+              <th class="py-3 px-4 font-semibold">Clasif.</th>
               <th class="py-3 px-4 font-semibold">Status</th>
               <th class="py-3 px-4 font-semibold">Turno</th>
               <th class="py-3 px-4 font-semibold">Responsable / TL</th>
@@ -303,6 +338,16 @@
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-100 text-xs"></tbody>
         </table>
+      </div>
+
+      <!-- CONTROLES DE PAGINACIÓN -->
+      <div id="paginationBar" class="p-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <span id="paginationInfo">Mostrando 0 - 0 de 0</span>
+        <div class="flex items-center gap-1.5">
+          <button id="btnPrevPage" onclick="changePage(-1)" class="px-3 py-1 bg-white border border-slate-300 rounded-md hover:bg-slate-100 disabled:opacity-40 font-medium">Anterior</button>
+          <span id="pageIndicator" class="px-2 font-semibold">Página 1 de 1</span>
+          <button id="btnNextPage" onclick="changePage(1)" class="px-3 py-1 bg-white border border-slate-300 rounded-md hover:bg-slate-100 disabled:opacity-40 font-medium">Siguiente</button>
+        </div>
       </div>
     </section>
 
@@ -334,6 +379,10 @@
           <span class="font-bold text-emerald-700 uppercase">Accionables:</span>
           <div id="modalAction" class="bg-emerald-50 p-3 rounded-lg border border-emerald-200 mt-1 text-emerald-900"></div>
         </div>
+        <div id="modalMailDraftBox" class="hidden">
+          <span class="font-bold text-blue-700 uppercase">Redacción Correo:</span>
+          <div id="modalMailDraft" class="bg-blue-50 p-3 rounded-lg border border-blue-200 mt-1 text-blue-900"></div>
+        </div>
       </div>
 
       <div class="pt-3 border-t flex justify-end">
@@ -348,7 +397,6 @@
     // =========================================================================
     const API_URL = "https://TU-WORKER.tu-subdominio.workers.dev";
 
-    // Mapa exacto de los nombres de columna proporcionados
     const COL = {
       SEMANA: "Semana",
       FECHA: "Fecha",
@@ -381,7 +429,6 @@
       REDACCION: "Redacción Correo"
     };
 
-    // Columnas que tendrán Multifiltro en la interfaz
     const MULTIFILTER_COLUMNS = [
       COL.SEMANA, COL.PROCESO, COL.INCIDENCIA, COL.TURNO, COL.DESTINO, COL.CLASIFICACION,
       COL.STATUS, COL.IMPACTO, COL.SUP, COL.TL, COL.RESPONSABLE, COL.LUGAR
@@ -391,21 +438,47 @@
     let filteredData = [];
     let tomSelectInstances = {};
     let charts = {};
-    let currentCurrency = "USD"; // "USD" o "MXN"
+    let currentCurrency = "USD";
+    let currentPage = 1;
 
     lucide.createIcons();
 
-    // Inicializar instancias vacías de TomSelect (Multifiltros)
+    // Inicializar Multifiltros
     MULTIFILTER_COLUMNS.forEach(colName => {
       const el = document.getElementById(`mf-${colName}`);
       if (el) {
         tomSelectInstances[colName] = new TomSelect(el, {
           plugins: ['remove_button', 'clear_button'],
-          maxOptions: 500,
-          onChange: () => applyFilters()
+          maxOptions: 2000,
+          onChange: () => {
+            currentPage = 1;
+            applyFilters();
+          }
         });
       }
     });
+
+    // Función Toggle para aplicar/quitar filtros al hacer clic en una gráfica
+    function toggleChartFilter(colName, value) {
+      if (!value || value === "Sin dato" || value === "NA" || value === "null") return;
+      const ts = tomSelectInstances[colName];
+      if (!ts) return;
+
+      // Si el filtro está en la fila oculta (ej. TL o Responsable), mostrarla automáticamente
+      if ([COL.TL, COL.RESPONSABLE, COL.STATUS, COL.IMPACTO, COL.SUP, COL.LUGAR].includes(colName)) {
+        const extraRow = document.getElementById("extraFiltersRow");
+        if (extraRow.classList.contains("hidden")) toggleExtraFilters();
+      }
+
+      const currentVals = ts.getValue();
+      if (currentVals.includes(value)) {
+        // Si ya estaba seleccionado, lo quitamos (toggle off)
+        ts.removeItem(value);
+      } else {
+        // Si no estaba, lo agregamos al multifiltro
+        ts.addItem(value);
+      }
+    }
 
     function toggleExtraFilters() {
       const row = document.getElementById("extraFiltersRow");
@@ -466,7 +539,7 @@
       try {
         if (API_URL.includes("TU-WORKER")) {
           rawData = getMockData();
-          document.getElementById("lastUpdateText").innerText = "Vista Previa (Conecta tu API_URL de Cloudflare para datos reales)";
+          document.getElementById("lastUpdateText").innerText = "Vista Previa (Conecta tu API_URL de Cloudflare para cargar los 1,245+ registros)";
         } else {
           const endpoint = forceRefresh ? `${API_URL}?refresh=true` : API_URL;
           const res = await fetch(endpoint);
@@ -475,7 +548,7 @@
 
           rawData = json.data;
           const date = new Date(json.updatedAt);
-          document.getElementById("lastUpdateText").innerText = `Actualizado: ${date.toLocaleTimeString('es-MX')} • ${fmtNum(json.total)} registros`;
+          document.getElementById("lastUpdateText").innerText = `Actualizado: ${date.toLocaleTimeString('es-MX')} • ${fmtNum(json.total)} registros cargados`;
         }
 
         populateMultiFilters();
@@ -487,7 +560,6 @@
       }
     }
 
-    // Llenar opciones de cada Multifiltro leyendo por nombre exacto de columna
     function populateMultiFilters() {
       MULTIFILTER_COLUMNS.forEach(colName => {
         const ts = tomSelectInstances[colName];
@@ -499,7 +571,6 @@
             .map(d => String(d[colName] || "").trim())
             .filter(v => v && v !== "NA" && v !== "null" && v !== "Pendiente")
         )].sort((a, b) => {
-          // Orden natural para semanas (2026 W1, W2, W10...)
           if (colName === COL.SEMANA) {
             const nA = parseInt(a.replace(/\D/g, "")) || 0;
             const nB = parseInt(b.replace(/\D/g, "")) || 0;
@@ -517,10 +588,10 @@
     function resetFilters() {
       Object.values(tomSelectInstances).forEach(ts => ts.clear(true));
       document.getElementById("searchTable").value = "";
+      currentPage = 1;
       applyFilters();
     }
 
-    // Lógica de Multifiltrado (AND entre columnas, OR dentro de cada multifiltro)
     function applyFilters() {
       let activeCount = 0;
       const activeFilters = {};
@@ -528,7 +599,7 @@
       MULTIFILTER_COLUMNS.forEach(colName => {
         const ts = tomSelectInstances[colName];
         if (ts) {
-          const vals = ts.getValue(); // Array de strings seleccionados
+          const vals = ts.getValue();
           if (vals && vals.length > 0) {
             activeFilters[colName] = vals;
             activeCount += vals.length;
@@ -588,7 +659,7 @@
     function updateCharts() {
       const palette = ["#2563eb", "#f97316", "#8b5cf6", "#10b981", "#06b6d4", "#eab308", "#ec4899", "#64748b"];
 
-      // 1. Tendencia Semanal Apilada por Proceso
+      // 1. Tendencia Semanal Apilada por Proceso (Clic filtra Semana + Proceso)
       const weeks = [...new Set(filteredData.map(d => d[COL.SEMANA]).filter(Boolean))].sort((a, b) => {
         const numA = parseInt(a.replace(/\D/g, "")) || 0;
         const numB = parseInt(b.replace(/\D/g, "")) || 0;
@@ -608,101 +679,182 @@
 
       renderChart("chartWeekly", "bar", weeks, weeklyDatasets, {
         scales: { x: { stacked: true }, y: { stacked: true } }
+      }, (label, datasetLabel) => {
+        toggleChartFilter(COL.SEMANA, label);
+        if (datasetLabel) toggleChartFilter(COL.PROCESO, datasetLabel);
       });
 
-      // 2. Tipo de Incidencia
+      // 2. Tipo de Incidencia (Clic filtra Incidencia)
       const incGroup = groupByCount(filteredData, COL.INCIDENCIA).slice(0, 8);
       renderChart("chartIncidencia", "doughnut", incGroup.map(i => i[0]), [{
         data: incGroup.map(i => i[1]),
         backgroundColor: palette,
         borderWidth: 2
-      }], { plugins: { legend: { position: 'right' } } });
+      }], { plugins: { legend: { position: 'right' } } }, (label) => {
+        toggleChartFilter(COL.INCIDENCIA, label);
+      });
 
-      // 3. Top Destinos
+      // 3. Top Destinos (Clic filtra Destino)
       const destGroup = groupBySum(filteredData, COL.DESTINO).slice(0, 10);
       renderChart("chartDestinos", "bar", destGroup.map(i => i[0]), [{
         label: `Impacto ${currentCurrency}`,
         data: destGroup.map(i => i[1]),
         backgroundColor: "#2563eb",
         borderRadius: 6
-      }]);
+      }], {}, (label) => {
+        toggleChartFilter(COL.DESTINO, label);
+      });
 
-      // 4. Turno Responsable
+      // 4. Turno Responsable (Clic filtra Turno)
       const turnoGroup = groupByCount(filteredData, COL.TURNO);
       renderChart("chartTurnos", "bar", turnoGroup.map(i => i[0]), [{
         label: "Incidencias",
         data: turnoGroup.map(i => i[1]),
         backgroundColor: ["#f59e0b", "#3b82f6", "#8b5cf6", "#10b981", "#06b6d4"],
         borderRadius: 6
-      }], { indexAxis: 'y' });
+      }], { indexAxis: 'y' }, (label) => {
+        toggleChartFilter(COL.TURNO, label);
+      });
 
-      // 5. Top TL Ofensores
+      // 5. Top TL Ofensores (Clic filtra TL)
       const tlGroup = groupBySum(filteredData, COL.TL).filter(i => i[0] !== "NA" && i[0] !== "null").slice(0, 10);
       renderChart("chartTL", "bar", tlGroup.map(i => i[0]), [{
         label: `Impacto ${currentCurrency}`,
         data: tlGroup.map(i => i[1]),
         backgroundColor: "#0f172a",
         borderRadius: 4
-      }], { indexAxis: 'y' });
+      }], { indexAxis: 'y' }, (label) => {
+        toggleChartFilter(COL.TL, label);
+      });
 
-      // 6. Top Reps Ofensores
+      // 6. Top Reps Ofensores (Clic filtra Responsable)
       const repGroup = groupBySum(filteredData, COL.RESPONSABLE).filter(i => i[0] !== "NA" && i[0] !== "null").slice(0, 10);
       renderChart("chartReps", "bar", repGroup.map(i => i[0]), [{
         label: `Impacto ${currentCurrency}`,
         data: repGroup.map(i => i[1]),
         backgroundColor: "#e11d48",
         borderRadius: 4
-      }], { indexAxis: 'y' });
+      }], { indexAxis: 'y' }, (label) => {
+        toggleChartFilter(COL.RESPONSABLE, label);
+      });
     }
 
-    function renderChart(canvasId, type, labels, datasets, extraOptions = {}) {
+    function renderChart(canvasId, type, labels, datasets, extraOptions = {}, onClickCallback = null) {
       if (charts[canvasId]) charts[canvasId].destroy();
       const ctx = document.getElementById(canvasId).getContext("2d");
+
       charts[canvasId] = new Chart(ctx, {
         type,
         data: { labels, datasets },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          onHover: (event, chartElement) => {
+            if (onClickCallback) {
+              event.native.target.style.cursor = chartElement.length ? 'pointer' : 'default';
+            }
+          },
+          onClick: (event, elements, chart) => {
+            if (onClickCallback && elements.length > 0) {
+              const idx = elements[0].index;
+              const dsIdx = elements[0].datasetIndex;
+              const clickedLabel = chart.data.labels[idx];
+              const clickedDatasetLabel = chart.data.datasets[dsIdx]?.label;
+              onClickCallback(clickedLabel, clickedDatasetLabel);
+            }
+          },
           plugins: {
-            legend: { display: type === 'doughnut' || datasets.length > 1, labels: { boxWidth: 12, font: { size: 11 } } }
+            legend: {
+              display: type === 'doughnut' || datasets.length > 1,
+              labels: { boxWidth: 12, font: { size: 11 } }
+            }
           },
           ...extraOptions
         }
       });
     }
 
-    function renderTable() {
+    // Renderizar Tabla con 100% de los registros y Paginación
+    function getSearchedAndSortedData() {
       const search = document.getElementById("searchTable").value.toLowerCase();
-      const sorted = [...filteredData]
-        .filter(d => !search || JSON.stringify(d).toLowerCase().includes(search))
-        .sort((a, b) => getRowAmount(b) - getRowAmount(a))
-        .slice(0, 150);
+      return [...filteredData]
+        .filter(d => !search || Object.values(d).some(val => String(val).toLowerCase().includes(search)))
+        .sort((a, b) => getRowAmount(b) - getRowAmount(a));
+    }
+
+    function renderTable() {
+      const allRows = getSearchedAndSortedData();
+      const total = allRows.length;
+      document.getElementById("tableTotalCount").innerText = fmtNum(total);
+
+      const pageSizeVal = document.getElementById("pageSizeSelect").value;
+      const pageSize = pageSizeVal === "ALL" ? (total || 1) : parseInt(pageSizeVal);
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const endIdx = Math.min(startIdx + pageSize, total);
+      const pageRows = allRows.slice(startIdx, endIdx);
 
       const tbody = document.getElementById("tableBody");
-      tbody.innerHTML = sorted.map((row) => `
-        <tr onclick='openModal(${JSON.stringify(row).replace(/'/g, "&#39;")})' class="hover:bg-blue-50/50 cursor-pointer transition">
-          <td class="py-3 px-4 whitespace-nowrap">
+      tbody.innerHTML = pageRows.map((row) => `
+        <tr onclick='openModal(${JSON.stringify(row).replace(/'/g, "&#39;")})' class="hover:bg-blue-50/60 cursor-pointer transition">
+          <td class="py-2.5 px-4 whitespace-nowrap">
             <span class="font-semibold text-slate-800">${row[COL.SEMANA] || "-"}</span>
             <div class="text-[11px] text-slate-400">${row[COL.FECHA] || ""}</div>
           </td>
-          <td class="py-3 px-4 font-medium">${row[COL.PROCESO] || "-"}</td>
-          <td class="py-3 px-4 font-mono text-[11px] text-blue-700 font-semibold">${row[COL.MU_HU] || "-"}</td>
-          <td class="py-3 px-4"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold">${row[COL.DESTINO] || "-"}</span></td>
-          <td class="py-3 px-4">
+          <td class="py-2.5 px-4 font-mono text-[11px] text-slate-500">${row[COL.ID_AUDITORIA] || "-"}</td>
+          <td class="py-2.5 px-4 font-medium">${row[COL.PROCESO] || "-"}</td>
+          <td class="py-2.5 px-4 font-mono text-[11px] text-blue-700 font-semibold">${row[COL.MU_HU] || "-"}</td>
+          <td class="py-2.5 px-4"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold">${row[COL.DESTINO] || "-"}</span></td>
+          <td class="py-2.5 px-4">
             <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${getBadgeColor(row[COL.INCIDENCIA])}">
               ${row[COL.INCIDENCIA] || "-"}
             </span>
           </td>
-          <td class="py-3 px-4 text-[11px] font-medium text-slate-600">${row[COL.STATUS] || "-"}</td>
-          <td class="py-3 px-4 text-slate-600">${row[COL.TURNO] || "-"}</td>
-          <td class="py-3 px-4">
+          <td class="py-2.5 px-4 text-[11px] font-medium text-slate-600">${row[COL.CLASIFICACION] || "-"}</td>
+          <td class="py-2.5 px-4 text-[11px] font-medium text-slate-600">${row[COL.STATUS] || "-"}</td>
+          <td class="py-2.5 px-4 text-slate-600">${row[COL.TURNO] || "-"}</td>
+          <td class="py-2.5 px-4">
             <div class="font-medium text-slate-800 truncate max-w-[180px]">${row[COL.RESPONSABLE] || "NA"}</div>
             <div class="text-[10px] text-slate-400 truncate max-w-[180px]">TL: ${row[COL.TL] || "NA"}</div>
           </td>
-          <td class="py-3 px-4 text-right font-bold text-slate-900">${fmtMoney(getRowAmount(row))}</td>
+          <td class="py-2.5 px-4 text-right font-bold text-slate-900">${fmtMoney(getRowAmount(row))}</td>
         </tr>
       `).join("");
+
+      // Actualizar barra de paginación
+      document.getElementById("paginationInfo").innerText = total === 0
+        ? "Sin registros que coincidan"
+        : `Mostrando ${fmtNum(startIdx + 1)} - ${fmtNum(endIdx)} de ${fmtNum(total)} registros`;
+      document.getElementById("pageIndicator").innerText = `Página ${currentPage} de ${totalPages}`;
+      document.getElementById("btnPrevPage").disabled = currentPage <= 1;
+      document.getElementById("btnNextPage").disabled = currentPage >= totalPages;
+    }
+
+    function changePage(delta) {
+      currentPage += delta;
+      renderTable();
+    }
+
+    // Exportar los datos filtrados actuales a CSV (Excel)
+    function exportCSV() {
+      const rows = getSearchedAndSortedData();
+      if (rows.length === 0) return alert("No hay datos para exportar.");
+
+      const headers = Object.values(COL);
+      const csvLines = [
+        headers.join(","),
+        ...rows.map(r => headers.map(h => `"${String(r[h] || "").replace(/"/g, '""')}"`).join(","))
+      ];
+
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Incidencias_MXRC03_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
     }
 
     function getBadgeColor(inc) {
@@ -720,10 +872,11 @@
       const metaFields = [
         ["Proceso", row[COL.PROCESO]],
         ["Lugar Hallazgo", row[COL.LUGAR]],
-        ["Destino / IS", `${row[COL.DESTINO] || "-"} / ${row[COL.IS_DESTINO] || "-"}`],
-        ["Seller", row[COL.SELLER]],
+        ["Destino / IS Destino", `${row[COL.DESTINO] || "-"} / ${row[COL.IS_DESTINO] || "-"}`],
+        ["Seller / IS", `${row[COL.SELLER] || "-"} / ${row[COL.IS] || "-"}`],
         ["Tipo Producto / Envío", `${row[COL.TIPO_PROD] || "-"} / ${row[COL.TIPO_ENVIO] || "-"}`],
         ["Status / Impacto", `${row[COL.STATUS] || "-"} / ${row[COL.IMPACTO] || "-"}`],
+        ["Fecha Shortage/Lost", row[COL.FECHA_SHORTAGE]],
         ["Auditor", row[COL.AUDITOR]],
         ["Responsable (LDAP)", `${row[COL.RESPONSABLE] || "-"} (${row[COL.LDAP] || "-"})`],
         ["TL / Sup", `${row[COL.TL] || "-"} / ${row[COL.SUP] || "-"}`]
@@ -745,6 +898,14 @@
         actionBox.classList.remove("hidden");
       } else {
         actionBox.classList.add("hidden");
+      }
+
+      const mailBox = document.getElementById("modalMailDraftBox");
+      if (row[COL.REDACCION] && row[COL.REDACCION] !== "NA") {
+        document.getElementById("modalMailDraft").innerText = row[COL.REDACCION];
+        mailBox.classList.remove("hidden");
+      } else {
+        mailBox.classList.add("hidden");
       }
 
       document.getElementById("detailModal").classList.remove("hidden");
